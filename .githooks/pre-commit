@@ -1,0 +1,33 @@
+#!/bin/sh
+# 公开仓库的提交前检查。启用：git config core.hooksPath .githooks
+# 只拦截能机械判断的问题；某段配置算不算隐私，仍需人工看暂存区差异。
+# 确认是误报时，可用 git commit --no-verify 跳过。
+
+fail=0
+err() { printf '\033[31mpre-commit: %s\033[0m\n' "$*" >&2; fail=1; }
+
+# 1. 部署目标：家目录下的部署目标都应以 . 开头。
+#    出现 CLAUDE.md 这类名字，说明仓库自己的文件漏写进 .chezmoiignore，会被部署到 ~ 下。
+bad=$(chezmoi managed | grep -v / | grep -v '^\.')
+[ -n "$bad" ] && err "以下文件会部署到家目录，若属于仓库自身文件，请加进 .chezmoiignore：
+$bad"
+
+# 2. 个人标识：在暂存区新增的行里查找本机名单中的字符串（每行一个，忽略大小写，# 开头为注释）。
+#    名单放在 .git/info/denylist，不进仓库，否则名单本身就把这些名字公开了。
+denylist="$(git rev-parse --git-dir)/info/denylist"
+if [ -s "$denylist" ]; then
+  patterns=$(mktemp)
+  grep -v '^#' "$denylist" | grep -v '^[[:space:]]*$' > "$patterns"
+  hits=$(git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' | grep -iF -f "$patterns")
+  rm -f "$patterns"
+  [ -n "$hits" ] && err "暂存区含有 .git/info/denylist 里的个人标识：
+$hits"
+else
+  err "缺少 .git/info/denylist（个人标识名单），见 CLAUDE.md「公开仓库」"
+fi
+
+# 3. 一致性：源目录与家目录一致（脚本和 externals 每次 apply 都会执行，不参与比较）。
+chezmoi verify --exclude=scripts,externals >/dev/null 2>&1 ||
+  err "chezmoi verify 未通过：源目录与家目录不一致，先运行 chezmoi diff --exclude=scripts,externals 查看"
+
+exit $fail
