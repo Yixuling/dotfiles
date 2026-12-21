@@ -1,0 +1,43 @@
+# fzf 外观与 Ctrl-T / Ctrl-R 行为；FZF_DEFAULT_OPTS 也被 fzf-tab 复用（见 60-plugins.zsh 的 use-fzf-default-opts）
+
+# 底部浮层 40% 高，输入框在上，圆角边框；配色 Catppuccin Mocha
+_fzf_opts=(
+  --ansi
+  --height=40%
+  --layout=reverse
+  --border=rounded
+  --info=inline-right
+  --scroll-off=3
+  '--color=bg+:#313244,bg:#1E1E2E,spinner:#F5E0DC,hl:#F38BA8'
+  '--color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC'
+  '--color=marker:#B4BEFE,fg+:#CDD6F4,prompt:#CBA6F7,hl+:#F38BA8'
+  '--color=selected-bg:#45475A'
+  '--color=border:#6C7086,label:#CDD6F4'
+)
+
+export FZF_DEFAULT_OPTS="${(j: :)_fzf_opts}"
+unset _fzf_opts
+
+# 用 fd 列文件（含隐藏文件，排除 .git），Ctrl-T 复用同一条命令
+if command -v fd >/dev/null 2>&1; then
+  export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+  export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+fi
+
+# Ctrl-T：只选文件，用 bat 预览前 200 行；Ctrl-/ 切换预览位置
+if command -v bat >/dev/null 2>&1; then
+  export FZF_CTRL_T_OPTS="
+    --preview 'bat --style=numbers --color=always --line-range=:200 -- {}'
+    --preview-window=right,55%,border-left
+    --bind 'ctrl-/:change-preview-window(right,55%,border-left|down,45%,border-top|hidden)'"
+fi
+
+# Ctrl-R：隐藏历史编号列（fzf 的历史行格式是 编号<TAB>命令），底部预览显示完整命令
+export FZF_CTRL_R_OPTS="
+  --prompt='history> '
+  --delimiter='\t'
+  --with-nth=2..
+  --preview='printf %s {2..}'
+  --preview-window=down,4,border-top,wrap
+  --bind='ctrl-/:toggle-preview'
+  --header='Ctrl-/ toggle preview'"

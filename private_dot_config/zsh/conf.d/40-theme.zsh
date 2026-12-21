@@ -1,0 +1,22 @@
+# Catppuccin Mocha 配色：LS_COLORS、bat、eza 和 zsh-syntax-highlighting
+# 须在 60-plugins.zsh 之前：那里的补全配色读取 LS_COLORS，高亮插件加载时读取 ZSH_HIGHLIGHT_HIGHLIGHTERS
+
+# 缓存 vivid 生成的 LS_COLORS，避免每次启动都 fork vivid；重新生成的条件同 80-tools.zsh 的补全缓存
+_vivid_cache="${XDG_CACHE_HOME:-$HOME/.cache}/vivid/ls_colors"
+if command -v vivid >/dev/null 2>&1 &&
+   [[ ! -s "$_vivid_cache" || "${$(command -v vivid):A}" -nt "$_vivid_cache" ]]; then
+  mkdir -p "${_vivid_cache:h}"
+  vivid generate catppuccin-mocha > "$_vivid_cache"
+fi
+[[ -f "$_vivid_cache" ]] && export LS_COLORS="$(<"$_vivid_cache")"
+unset _vivid_cache
+
+export BAT_THEME="Catppuccin Mocha"
+export EZA_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/eza"
+
+[[ -r "$ZSH_CONFIG_DIR/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh" ]] &&
+  source "$ZSH_CONFIG_DIR/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh"
+
+# 在主题上覆盖 autodirectory：改用下划线
+typeset -gA ZSH_HIGHLIGHT_STYLES # 主题文件缺失时也要先声明为关联数组，否则下面的赋值会报错
+ZSH_HIGHLIGHT_STYLES[autodirectory]='fg=#fab387,underline'
