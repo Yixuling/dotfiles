@@ -8,7 +8,7 @@
 2. 在 `.chezmoi.toml.tmpl` 里加上机器名询问 → 见「多机器」
 3. 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
-5. 纳入 `~/.config/git`：凭据 helper 改用 PATH 里的 `gh`，不写死 `/opt/homebrew/bin/gh`；`gh` 和 `git-delta` 列进公共 Brewfile
+5. 纳入 `~/.config/git`：凭据 helper 改用 PATH 里的 `gh`，不写死 `/opt/homebrew/bin/gh`；`gh`、`git-delta`、`gitleaks`（pre-commit hook 要用）列进公共 Brewfile
 6. 逐个讨论并纳入终端和 CLI 工具的配置（ghostty、starship、mise、lazygit、zellij、eza、zed、hammerspoon、gh 等），讨论完一个纳入一个
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。

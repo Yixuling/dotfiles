@@ -35,12 +35,13 @@
 推上去的内容和提交元数据会永久留在 git 历史里，所以敏感内容一律不进源目录。
 
 - **ignore 文件**：`.chezmoiignore` 只管「不部署」，`.gitignore` 才管「不提交」。
-- **pre-commit hook**（`.githooks/pre-commit`）会自动拦下三类问题：
+- **pre-commit hook**（`.githooks/pre-commit`）会自动拦下四类问题：
   - 漏写进 `.chezmoiignore` 的仓库自身文件
   - 本机名单 `.git/info/denylist` 里的个人标识：`/Users/<用户名>`、私有仓库名。名单不进仓库，否则名单本身就把这些名字公开了。
+  - gitleaks 识别出的各类令牌和私钥。没装 gitleaks 时只提示，不拦截；确认是误报时，在该行加 `gitleaks:allow` 注释。
   - `chezmoi verify` 不通过
 
-  每次克隆后执行 `git config core.hooksPath .githooks`，并创建这份名单。确认是误报时，用 `--no-verify` 跳过。
+  每次克隆后执行 `git config core.hooksPath .githooks`，并创建这份名单。确认是其他误报时，用 `--no-verify` 跳过。
 - **提交前检查**：hook 拦不住需要判断的内容，所以仍要看一遍暂存区的全部差异，包括链接目标、Brewfile 里的 tap 地址、工具配置里的服务器地址和账户名。chezmoi 的 secret 警告要逐条核对。
   - 已知误报：`30-history.zsh` 里的 `HISTORY_IGNORE` 规则。
 - **需要密钥时**：用 chezmoi 模板配合 1Password CLI（`op`）读取，具体见 `docs/plan.md`「密钥与提交」。

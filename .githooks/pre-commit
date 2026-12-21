@@ -1,6 +1,7 @@
 #!/bin/sh
 # 公开仓库的提交前检查。启用：git config core.hooksPath .githooks
 # 只拦截能机械判断的问题；某段配置算不算隐私，仍需人工看暂存区差异。
+# 依赖：chezmoi；gitleaks 可选，未安装时跳过密钥扫描。
 # 确认是误报时，可用 git commit --no-verify 跳过。
 
 fail=0
@@ -26,7 +27,16 @@ else
   err "缺少 .git/info/denylist（个人标识名单），见 CLAUDE.md「公开仓库」"
 fi
 
-# 3. 一致性：源目录与家目录一致（脚本和 externals 每次 apply 都会执行，不参与比较）。
+# 3. 密钥：gitleaks 按内置规则识别各类令牌和私钥，只扫暂存区。没装时只提示、不拦截，免得新机器装好前无法提交。
+#    确认是误报时，在该行加 gitleaks:allow 注释。
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --verbose --no-banner --log-level=warn . ||
+    err "gitleaks 发现疑似密钥（见上方输出）"
+else
+  printf 'pre-commit: 未安装 gitleaks，跳过密钥扫描（brew install gitleaks）\n' >&2
+fi
+
+# 4. 一致性：源目录与家目录一致（脚本和 externals 每次 apply 都会执行，不参与比较）。
 chezmoi verify --exclude=scripts,externals >/dev/null 2>&1 ||
   err "chezmoi verify 未通过：源目录与家目录不一致，先运行 chezmoi diff --exclude=scripts,externals 查看"
 
