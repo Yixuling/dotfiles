@@ -17,6 +17,12 @@
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
+## 结构
+
+- **源文件名和家目录的对应**：源文件名按 chezmoi 规则映射到家目录：`dot_` 对应 `.`，`private_` 表示权限 600/700，`.tmpl` 表示模板，`symlink_` 表示符号链接。
+- **不会部署的文件**：以 `.` 开头的源文件和目录（`.chezmoi*` 除外，比如 `.tools/`）不会部署，它们是仓库自己用的。
+- **zsh 加载顺序**：入口是 `dot_zshrc`，它加载 `private_dot_config/zsh/init.zsh`，后者再按文件名编号顺序加载 `conf.d/*.zsh`。哪个文件必须排在 OMZ 加载（`60-plugins.zsh`）之前或之后，写在各文件的头注释里，改动之前先读。
+
 ## 纳入或修改文件
 
 按文件类型处理：
@@ -46,6 +52,8 @@
 
 **源目录里的非配置文件**：源目录里不以 `.` 开头的文件，都会被当成部署目标，比如本文件会被部署成 `~/CLAUDE.md`。新增这类文件时，要同步加进 `.chezmoiignore`。
 
+**补 ignore 规则后清理源文件**：文件被 `.chezmoiignore` 排除以后，`chezmoi forget` 会报 `not managed`，不再处理它。这时直接 `trash` 掉源目录里对应的那个文件即可。
+
 **`.DS_Store`**：在源目录里会存成 `dot_DS_Store`，所以 `.chezmoiignore` 里有 `**/.DS_Store`，`.gitignore` 里有 `dot_DS_Store`，两层都要拦。
 
 **源目录位置**：源目录不在 chezmoi 的默认位置。`.chezmoi.toml.tmpl` 会在 `chezmoi init` 时把实际路径写进本机配置的 `sourceDir`，所以源目录放在哪都行。已经初始化过的机器不依赖这个模板，但新机器 init 时需要它。
@@ -58,7 +66,6 @@
 - **Brewfile**：按机器名分段，这是唯一按机器区分的地方。（计划）
   - 机器名用 `promptStringOnce` 在 init 时询问一次，存在本机配置的 `[data]` 里。
   - 改名：执行 `chezmoi init --prompt` 重新回答，再同步修改 Brewfile 模板里用来比较的名字。
-- **mise 配置**：如果以后决定同步，第二台机器的差异写在 `~/.config/mise/config.local.toml` 里，这个文件会覆盖共享配置，且不纳入同步。
 
 ## 依赖
 
@@ -97,20 +104,14 @@
 
 ## 改 zsh 配置后的验证
 
-只做 `zsh -n` 语法检查不够，要对比改前改后的 shell 行为。
+只做 `zsh -n` 语法检查不够，要对比改前改后的 shell 行为。快照导出的内容和干净环境的启动方式，见脚本开头的说明。
 
-1. **改动前**：在干净环境里启动交互式 login shell，导出以下内容作为快照：
-   - `setopt`、`alias`、`alias -g`、`bindkey`、`zstyle -L`、`hash -d`
-   - `$path`、`$fpath`、`$cdpath`
-   - 函数名
-   - 关键变量
-2. **改动后**：用同样的方式再导出一份，和改动前的快照做 diff。除了你有意改动的项，其余应该完全一致。
-
-启动 shell 的方式：
-
-- 用 `env -i` 只传 `HOME`、`USER`、`TERM` 和最小的 `PATH`，执行 `zsh -lic`。
-- 必须带 pty，否则 `70-bindings.zsh` 里的 fzf 快捷键段会被跳过。Bash 工具没有 tty，`script` 会报 `tcgetattr` 错误，所以改用 Python 的 `pty.fork()`。
-- 启动耗时也用这种方式测，目前约 0.11s。
+```sh
+python3 -I .tools/zsh-snapshot.py > /tmp/before.txt   # 改动前
+python3 -I .tools/zsh-snapshot.py > /tmp/after.txt    # 改动后
+diff /tmp/before.txt /tmp/after.txt                   # 除了有意改动的项，应该完全一致
+python3 -I .tools/zsh-snapshot.py --time              # 启动耗时，目前约 0.10s
+```
 
 ## 新机器复原
 
