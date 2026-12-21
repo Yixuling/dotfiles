@@ -1,7 +1,11 @@
 # chezmoi 不管理的目标路径（相对于家目录），支持 glob 和模板
 
+# 仓库自身的文档，不部署到家目录
+CLAUDE.md
+README.md
+
 # Finder 生成的目录元数据
 **/.DS_Store
 
-# 指向 ~/Projects/chat-trove 的补全链接，补全文件随该仓库维护，暂不同步
+# 指向另一个本地仓库的补全链接，补全文件随该仓库维护，暂不同步
 .config/zsh/completions/_trove
