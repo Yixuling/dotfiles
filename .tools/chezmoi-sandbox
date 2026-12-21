@@ -1,0 +1,13 @@
+#!/bin/sh
+# 在隔离目录里运行 chezmoi，用来试验它的行为，不碰真实的源目录、家目录和本机配置。
+# 用法：.tools/chezmoi-sandbox <目录> <chezmoi 参数...>
+#   例：.tools/chezmoi-sandbox /tmp/cz add /tmp/cz/home/.config/foo
+# <目录> 下自动建 src（源目录）、home（家目录）、meta（配置和状态）。
+# meta 必须在 home 之外：chezmoi 拒绝把自己的配置当成目标；-c 也不能指向 /dev/null（会报格式未知）。
+set -eu
+[ $# -ge 1 ] || { echo "用法: $0 <目录> <chezmoi 参数...>" >&2; exit 2; }
+dir=$1; shift
+mkdir -p "$dir/src" "$dir/home" "$dir/meta"
+[ -e "$dir/meta/chezmoi.toml" ] || : > "$dir/meta/chezmoi.toml"
+exec chezmoi -S "$dir/src" -D "$dir/home" -c "$dir/meta/chezmoi.toml" \
+  --persistent-state "$dir/meta/state.boltdb" "$@"
