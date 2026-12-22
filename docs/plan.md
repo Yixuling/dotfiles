@@ -7,9 +7,9 @@
 1. ✅ 写入 `CLAUDE.md`、本文件，并加上 pre-commit hook
 2. ✅ 在 `.chezmoi.toml.tmpl` 里加上机器名询问 → 见「多机器」
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
-4. 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
+4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. 纳入 `~/.config/git`：凭据 helper 改用 PATH 里的 `gh`，不写死 `/opt/homebrew/bin/gh`；`gh`、`git-delta`、`gitleaks`（pre-commit hook 要用）列进公共 Brewfile
-6. 逐个讨论并纳入终端和 CLI 工具的配置（ghostty、starship、mise、lazygit、zellij、eza、zed、hammerspoon、gh 等），讨论完一个纳入一个
+6. 逐个讨论并纳入终端和 CLI 工具的配置（ghostty、starship、mise、lazygit、eza、zed、hammerspoon、gh 等），讨论完一个纳入一个。纳入 mise 配置时，在 README 的复原流程里补上 `mise install`
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
@@ -24,14 +24,9 @@
 - **机器名**：用 `promptStringOnce` 在 init 时询问一次，存在本机配置的 `[data]` 里，模板中用 `.machine` 读取。
   - 没有终端可交互时（脚本、agent），用 `chezmoi init --promptString '机器名=<名字>'` 作答。
   - 改名：执行 `chezmoi init --prompt` 重新回答，再同步修改 Brewfile 模板里用来比较的名字。
-- **Brewfile**：按机器名分段，这是唯一按机器区分的地方。（计划）
+- **Brewfile**：按机器名分段，这是唯一按机器区分的地方。目前全部在公共段，还没有本机段。
 
 ## 依赖
-
-以下依赖目前要在新机器上手动装好：
-
-- brew 软件：fzf、fd、eza、bat、vivid、starship、zoxide
-- mise
 
 由 chezmoi 安装的：
 
@@ -41,17 +36,19 @@
   - OMZ 自带的更新已在 `60-plugins.zsh` 里关闭。
   - 更新时会直接运行上游的新代码。我们接受这个风险，出了问题用 `git reflog` 回退。
   - 需要强制刷新时执行 `chezmoi apply -R`。
-
-计划：
-
-- **Brewfile**：
-  - 用 `brew bundle dump --formula --cask --tap` 生成，不收 VS Code 扩展和 uv 工具，它们各有自己的管理方式。
+- **Brewfile**：源文件是 `private_dot_config/homebrew/Brewfile.tmpl`，部署到 `~/.config/homebrew/Brewfile`，这是 `brew bundle --global` 的默认位置。
+  - 初版用 `brew bundle dump --formula --cask --tap` 生成，之后手动增删。不收 VS Code 扩展和 uv 工具，它们各有自己的管理方式。
   - 先全部放进公共段，第二台明确不要某个软件时，再移到本机段。
-- **安装脚本**：用 `run_onchange_` 脚本执行 `brew bundle install --no-upgrade`。
+- **安装脚本**：`.chezmoiscripts/run_onchange_after_install-packages.sh.tmpl` 执行 `brew bundle install --no-upgrade`。
+  - 放在 `.chezmoiscripts/` 里：放在根目录时，pre-commit hook 会把它当成误部署到家目录的文件而拦下。
+  - 用 `after`：先部署好配置文件，某个软件装失败也不影响。失败后下次 apply 会重试。
   - 只补装缺的；不升级，升级由手动 `brew upgrade` 负责；不卸载，不执行 `cleanup`，免得误删临时装的软件。
-  - 脚本里要嵌入渲染后 Brewfile 的 `sha256sum`，否则 Brewfile 变了也不会触发重新执行。
-  - 手动卸载了某个软件的话，脚本不会自动补装，可以用 `brew bundle check` 检查。
-- **mise**：用官方安装脚本安装到 `~/.local/bin/mise`，不放进 Brewfile。`80-tools.zsh` 生成补全时写死了这个路径。复原时手动执行官方安装脚本，再执行 `mise install`。
+  - 脚本里嵌入了渲染后 Brewfile 的 `sha256sum`，否则 Brewfile 变了也不会触发重新执行。
+  - 手动卸载了某个软件的话，脚本不会自动补装，可以用 `brew bundle check --global --no-upgrade --verbose` 检查。
+
+手动安装的：
+
+- **mise**：用官方安装脚本安装到 `~/.local/bin/mise`，不放进 Brewfile。`80-tools.zsh` 生成补全时写死了这个路径。
 
 ## 更新提醒
 
@@ -69,15 +66,3 @@
 - **密钥**：用 chezmoi 模板配合 1Password CLI（`op`）读取，不用 age 或 gpg 加密文件，因为不想再额外管理一把私钥。加第一个密钥模板时，要同步修改复原流程：先装好并登录 `op`，否则 `chezmoi diff` 会因为模板渲染不出来而失败。
 - **不开 chezmoi 的 `git.autoCommit` 和 `autoPush`**：每次提交都要先人工检查。
 - **作者邮箱**：已确认可以公开。
-
-## 新机器复原
-
-现状（第 4 步完成后移到 README）：
-
-1. 安装 Homebrew，并执行安装器最后提示的 `shellenv` 命令，确认当前 shell 能找到 `brew`。
-2. `brew install chezmoi gh`，然后 `gh auth login`。
-3. 用官方脚本安装 mise。
-4. 手动装好「依赖」一节里列出的 brew 软件。OMZ 和插件由第 6 步的 apply 克隆。
-5. 把仓库克隆到任意目录，执行 `chezmoi init --source <该目录>`，按提示输入机器名。然后在仓库里执行 `git config core.hooksPath .githooks`，并创建 `.git/info/denylist`。
-6. 执行 `chezmoi diff`，检查会覆盖哪些现有文件，确认后执行 `chezmoi apply`。
-7. 执行 `mise install`，然后开一个新的 login shell 验证。

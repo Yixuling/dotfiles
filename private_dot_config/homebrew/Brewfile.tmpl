@@ -1,0 +1,82 @@
+# brew 软件清单，chezmoi apply 时由 run_onchange 脚本安装缺少的；不升级，也不卸载清单外的软件
+# 检查是否装齐：brew bundle check --global --no-upgrade --verbose
+# 不收 VS Code 扩展和 uv 工具，它们各有自己的管理方式；mise 用官方脚本安装，也不在这里
+{{- /* 默认都放公共段。某台机器不要某个软件时，把它移到文件末尾该机器的段里：
+{{ if eq .machine "MacBook" }} ... {{ end }}，机器名见 chezmoi data 的 machine */}}
+
+# Clone of cat(1) with syntax highlighting and Git integration
+brew "bat"
+# Manage your dotfiles across multiple diverse machines, securely
+brew "chezmoi"
+# Modern, maintained replacement for ls
+brew "eza"
+# Simple, fast and user-friendly alternative to find
+brew "fd"
+# Play, record, convert, and stream select audio and video codecs
+brew "ffmpeg"
+# Command-line fuzzy finder written in Go
+brew "fzf"
+# GitHub command-line tool
+brew "gh"
+# Distributed revision control system
+brew "git"
+# Syntax-highlighting pager for git and diff output
+brew "git-delta"
+# Audit git repos for secrets
+brew "gitleaks"
+# Render markdown on the CLI
+brew "glow"
+# Tools and libraries to manipulate images in select formats
+brew "imagemagick"
+# Simple terminal UI for git commands
+brew "lazygit"
+# Fast and powerful Git hooks manager for any type of projects
+brew "lefthook"
+# Library to render SVG files using Cairo
+brew "librsvg"
+# Modern and intuitive terminal-based text editor
+brew "micro"
+# Deep clean and optimize your Mac
+brew "mole"
+# Swiss-army knife of markup format conversion
+brew "pandoc"
+# PDF rendering library (based on the xpdf-3.0 code base)
+brew "poppler"
+# Command-line shell and scripting language
+brew "powershell"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
+# CLI proxy to minimize LLM token consumption
+brew "rtk"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
+# SQLite extension providing 256-bit AES encryption
+brew "sqlcipher"
+# Microsoft SQL Server command-line interface
+brew "sqlcmd"
+# Cross-shell prompt for astronauts
+brew "starship"
+# Very fast implementation of tldr in Rust
+brew "tealdeer"
+# Generator for LS_COLORS with support for multiple color themes
+brew "vivid"
+# Process YAML, JSON, XML, CSV and properties documents from the CLI
+brew "yq"
+# Shell extension to navigate your filesystem faster
+brew "zoxide"
+# Command-line interface for 1Password
+cask "1password-cli"
+# Monospaced typeface with comic-style lettering
+cask "font-comic-mono"
+# Monospaced coding face with a tall lowercase and programming ligatures
+cask "font-jetbrains-mono"
+# Chinese typeface with strokes based on regular-script handwriting
+cask "font-lxgw-wenkai"
+# Monospaced coding font with CJK glyphs and Nerd Fonts icons
+cask "font-maple-mono-nf-cn"
+# Variable serif typeface for Chinese, Japanese and Korean text
+cask "font-source-han-serif-vf"
+# Open source implementation of Microsoft's .NET Framework
+cask "mono-mdk"
+# Rime input method engine
+cask "squirrel-app"

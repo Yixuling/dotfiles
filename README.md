@@ -1,0 +1,47 @@
+# dotfiles
+
+用 [chezmoi](https://www.chezmoi.io/) 管理的个人 Mac 配置，目前包含 zsh 配置和 brew 软件清单。Oh My Zsh 及其插件由 chezmoi 克隆和更新。
+
+设计决策和理由见 [docs/plan.md](docs/plan.md)。
+
+## 新机器复原
+
+1. 安装 [Homebrew](https://brew.sh/)，并执行安装器最后提示的 `shellenv` 命令，确认当前 shell 能找到 `brew`。
+2. 安装 chezmoi 和 gh，登录 GitHub（推送时要用）：
+
+   ```sh
+   brew install chezmoi gh
+   gh auth login
+   ```
+
+3. 用[官方脚本](https://mise.jdx.dev/installing-mise.html)安装 mise，位置须是默认的 `~/.local/bin/mise`。
+4. 把仓库克隆到任意目录，在仓库里初始化，按提示输入机器名：
+
+   ```sh
+   git clone https://github.com/Yixuling/dotfiles.git
+   cd dotfiles
+   chezmoi init --source "$PWD"
+   ```
+
+5. 检查会覆盖哪些现有文件，确认后部署：
+
+   ```sh
+   chezmoi diff
+   chezmoi apply
+   ```
+
+   `apply` 会克隆 Oh My Zsh 和插件，再按 Brewfile 安装缺少的软件。有的软件安装时要输入管理员密码。中途失败时，处理后重新执行 `chezmoi apply`。
+
+6. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
+
+   ```sh
+   git config core.hooksPath .githooks
+   ```
+
+7. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
+
+## 日常
+
+- **更新**：`chezmoi update -R`，同时更新 dotfiles、Oh My Zsh 和插件。超过 14 天没更新时，开终端会提示。
+- **升级 brew 软件**：`brew upgrade`。chezmoi 只安装缺少的，不升级，也不卸载。
+- **检查 brew 软件是否装齐**：`brew bundle check --global --no-upgrade --verbose`。

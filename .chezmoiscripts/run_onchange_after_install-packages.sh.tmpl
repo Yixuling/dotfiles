@@ -1,0 +1,6 @@
+#!/bin/sh
+# 按 Brewfile 安装缺少的 brew 软件。Brewfile 内容变化时才重新执行，靠下面这行哈希触发：
+# Brewfile: {{ includeTemplate "private_dot_config/homebrew/Brewfile.tmpl" . | sha256sum }}
+# 用 after：先部署好配置文件，某个软件装失败也不影响 shell 可用；失败后下次 apply 会重试
+set -eu
+brew bundle install --no-upgrade --file={{ joinPath .chezmoi.homeDir ".config/homebrew/Brewfile" | quote }}
