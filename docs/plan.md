@@ -5,7 +5,7 @@
 ## 进度
 
 1. ✅ 写入 `CLAUDE.md`、本文件，并加上 pre-commit hook
-2. 在 `.chezmoi.toml.tmpl` 里加上机器名询问 → 见「多机器」
+2. ✅ 在 `.chezmoi.toml.tmpl` 里加上机器名询问 → 见「多机器」
 3. 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. 纳入 `~/.config/git`：凭据 helper 改用 PATH 里的 `gh`，不写死 `/opt/homebrew/bin/gh`；`gh`、`git-delta`、`gitleaks`（pre-commit hook 要用）列进公共 Brewfile
@@ -17,13 +17,14 @@
 
 服务两台个人 Mac：这台叫 `MacBook`，另一台以后接入。两台装的软件可能不同，源目录所在位置也可能不同。
 
-- **源目录位置**：`.chezmoi.toml.tmpl` 会在 `chezmoi init` 时把实际路径写进本机配置的 `sourceDir`，所以源目录放在哪都行。已经初始化过的机器不依赖这个模板，但新机器 init 时需要它。
+- **源目录位置**：`.chezmoi.toml.tmpl` 会在 `chezmoi init` 时把实际路径写进本机配置的 `sourceDir`，所以源目录放在哪都行。模板改动后，已经初始化过的机器要重新执行一次 `chezmoi init` 才会更新本机配置。
 - **配置文件**：两台机器部署同一套，不按机器区分。没装对应软件时，配置文件就闲置不用。这样做是为了不让每个文件都变成模板，那样维护成本会翻倍。
   - zsh 并不是所有依赖都做了「缺失时跳过」：OMZ、插件、fzf 是无条件加载的。完整执行一次 apply 就会把它们装齐，所以接受这一点。如果 shell 起不来，用 `zsh -f` 进去排查。
 - **git 身份**：两台相同。以后如果需要按目录使用不同身份，用 git 自带的 `includeIf`。
-- **Brewfile**：按机器名分段，这是唯一按机器区分的地方。（计划）
-  - 机器名用 `promptStringOnce` 在 init 时询问一次，存在本机配置的 `[data]` 里。
+- **机器名**：用 `promptStringOnce` 在 init 时询问一次，存在本机配置的 `[data]` 里，模板中用 `.machine` 读取。
+  - 没有终端可交互时（脚本、agent），用 `chezmoi init --promptString '机器名=<名字>'` 作答。
   - 改名：执行 `chezmoi init --prompt` 重新回答，再同步修改 Brewfile 模板里用来比较的名字。
+- **Brewfile**：按机器名分段，这是唯一按机器区分的地方。（计划）
 
 ## 依赖
 
@@ -74,6 +75,6 @@
 2. `brew install chezmoi gh`，然后 `gh auth login`。
 3. 用官方脚本安装 mise。
 4. 手动装好「依赖」一节里列出的 OMZ、插件和 brew 软件。
-5. 把仓库克隆到任意目录，执行 `chezmoi init --source <该目录>`。然后在仓库里执行 `git config core.hooksPath .githooks`，并创建 `.git/info/denylist`。
+5. 把仓库克隆到任意目录，执行 `chezmoi init --source <该目录>`，按提示输入机器名。然后在仓库里执行 `git config core.hooksPath .githooks`，并创建 `.git/info/denylist`。
 6. 执行 `chezmoi diff`，检查会覆盖哪些现有文件，确认后执行 `chezmoi apply`。
 7. 执行 `mise install`，然后开一个新的 login shell 验证。
