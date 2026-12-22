@@ -1,0 +1,27 @@
+#!/bin/sh
+# 导出工具实际生效的配置，整理配置前后各导一次再 diff，确认只有有意的改动。
+# 用法：.tools/config-snapshot <git|ghostty|starship>
+# 不输出主题色板：行数多，starship 的色板顺序还不固定。改色板时要另外核对。
+# zsh 用 .tools/zsh-snapshot.py。
+set -eu
+case ${1:-} in
+  git)
+    # 只按键名稳定排序：同一个键的多个值（如 credential.helper）顺序有意义，要保留
+    out=$(git config --global --includes --list)
+    printf '%s\n' "$out" | grep -v '^delta\.catppuccin-' | LC_ALL=C sort -s -t= -k1,1
+    ;;
+  ghostty)
+    # ghostty 只在 Ghostty 自己的窗口里才在 PATH 中
+    bin=$(command -v ghostty || echo /Applications/Ghostty.app/Contents/MacOS/ghostty)
+    out=$("$bin" +show-config)
+    printf '%s\n' "$out" | grep -v '^palette = '
+    ;;
+  starship)
+    out=$(starship print-config)
+    printf '%s\n' "$out" | awk '/^\[/ { skip = /^\[palettes[.\]]/ } !skip'
+    ;;
+  *)
+    echo "用法: $0 <git|ghostty|starship>" >&2
+    exit 2
+    ;;
+esac

@@ -17,10 +17,17 @@
 |---|---|
 | 已纳入的普通文件 | 直接改家目录里的实际文件，看过 `chezmoi diff` 后再按路径 `chezmoi re-add <文件>`；不带路径的 `re-add` 会把所有改动一起收进来 |
 | 模板（`.tmpl`） | 改源目录里的模板，然后 `chezmoi diff`、`chezmoi apply`。`re-add` 不会覆盖模板 |
-| 新文件 | 审核内容后 `chezmoi add` |
+| 新文件 | 审核内容，按「整理新纳入的配置」整理后 `chezmoi add` |
 | 新模板（`.tmpl`） | 先看家目录里有没有同名文件，有就对比并备份，再在源目录写模板并 `chezmoi apply` |
 | 符号链接 | 先确认链接目标在其他机器上也存在，再 `chezmoi add --template-symlinks`。这个参数只把指向家目录或源目录内部的绝对路径改写成模板变量 |
 | 安装器自动写入的内容 | 先判断要不要保留，不要顺手收进来，见「已知干扰」 |
+
+**整理新纳入的配置**：
+
+1. 把原文件备份到 `~/.local/state/dotfiles-backup/<工具>-<日期>/`。
+2. 导出生效配置：`.tools/config-snapshot <工具>`；还不支持的工具，有办法导出就先给脚本加上。
+3. 按用途分组；注释写在设置上方，说明作用或原因；删掉与默认值相同的项。
+4. 再导出一次并 diff，除了有意改动的项，应该完全一致。
 
 **完成的标准**：`chezmoi diff --exclude=scripts,externals` 输出为空，`chezmoi verify --exclude=scripts,externals` 返回 0。
 
@@ -41,7 +48,7 @@
   - 本机名单 `.git/info/denylist` 里的个人标识：`/Users/<用户名>`、私有仓库名。名单不进仓库，否则名单本身就把这些名字公开了。
   - gitleaks 识别出的各类令牌和私钥。没装 gitleaks 时只提示，不拦截；确认是误报时，在该行加 `gitleaks:allow` 注释。
   - `chezmoi verify` 不通过
-  - 暂存的脚本没通过 shellcheck（zsh 文件用 `zsh -n`）。没装 shellcheck 时只提示，不拦截。
+  - 暂存的脚本和配置没通过语法检查：shell、zsh、git、Ghostty、TOML。缺少对应的检查工具时只提示，不拦截。
 
   每次克隆后执行 `git config core.hooksPath .githooks`，并创建这份名单。确认是其他误报时，用 `--no-verify` 跳过。
 - **提交前检查**：hook 拦不住需要判断的内容，所以仍要看一遍暂存区的全部差异，包括链接目标、Brewfile 里的 tap 地址、工具配置里的服务器地址和账户名。chezmoi 的 secret 警告要逐条核对。

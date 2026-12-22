@@ -1,7 +1,7 @@
 #!/bin/sh
 # 公开仓库的提交前检查。启用：git config core.hooksPath .githooks
 # 只拦截能机械判断的问题；某段配置算不算隐私，仍需人工看暂存区差异。
-# 依赖：chezmoi；gitleaks、shellcheck 可选，未安装时跳过对应检查。
+# 依赖：chezmoi；gitleaks、shellcheck、Ghostty、带 tomllib 的 python3（≥3.11）可选，没有时跳过对应检查。
 # 确认是误报时，可用 git commit --no-verify 跳过。
 
 fail=0
@@ -40,13 +40,19 @@ fi
 chezmoi verify --exclude=scripts,externals >/dev/null 2>&1 ||
   err "chezmoi verify 未通过：源目录与家目录不一致，先运行 chezmoi diff --exclude=scripts,externals 查看"
 
-# 5. 语法：检查暂存的 shell 和 zsh 文件，模板先渲染。shellcheck 不支持 zsh，zsh 文件只用 zsh -n 查语法。
+# 5. 语法：检查暂存的 shell、zsh、git、Ghostty 和 TOML 文件，模板先渲染。shellcheck 不支持 zsh，zsh 文件只用 zsh -n 查语法。
+#    .chezmoi.toml.tmpl 用到只在 init 时可用的函数，渲染不了，跳过。
+ghostty=$(command -v ghostty || echo /Applications/Ghostty.app/Contents/MacOS/ghostty)
 tmp=$(mktemp -d)
 git diff --cached --name-only --diff-filter=ACMR > "$tmp/files"
 while IFS= read -r f; do
   case $f in
     *.zsh | *.zsh.tmpl | dot_zshrc* | dot_zprofile*) kind="zsh" ;;
-    *.sh | *.sh.tmpl | .githooks/* | .tools/chezmoi-sandbox) kind="sh" ;;
+    *.sh | *.sh.tmpl | .githooks/* | .tools/chezmoi-sandbox | .tools/config-snapshot) kind="sh" ;;
+    private_dot_config/git/config | *.gitconfig) kind="git" ;;
+    private_dot_config/ghostty/*) kind="ghostty" ;;
+    .chezmoi.toml.tmpl) continue ;;
+    *.toml | *.toml.tmpl) kind="toml" ;;
     *) continue ;;
   esac
   git show ":$f" > "$tmp/src"
@@ -54,14 +60,36 @@ while IFS= read -r f; do
     *.tmpl) chezmoi execute-template < "$tmp/src" > "$tmp/out" || { err "模板渲染失败：$f"; continue; } ;;
     *) cp "$tmp/src" "$tmp/out" ;;
   esac
-  if [ "$kind" = zsh ]; then
-    zsh -n "$tmp/out" || err "zsh 语法错误：$f"
-  elif command -v shellcheck >/dev/null 2>&1; then
-    shellcheck "$tmp/out" || err "shellcheck 未通过：$f"
-  else
-    printf 'pre-commit: 未安装 shellcheck，跳过 %s（brew install shellcheck）\n' "$f" >&2
-  fi
+  case $kind in
+    zsh) zsh -n "$tmp/out" || err "zsh 语法错误：$f" ;;
+    git) git config -f "$tmp/out" --list >/dev/null || err "git 配置语法错误：$f" ;;
+    ghostty)
+      if [ -x "$ghostty" ]; then
+        "$ghostty" +validate-config --config-file="$tmp/out" || err "Ghostty 配置校验未通过：$f"
+      else
+        printf 'pre-commit: 未安装 Ghostty，跳过 %s\n' "$f" >&2
+      fi
+      ;;
+    toml)
+      if python3 -I -c 'import tomllib' 2>/dev/null; then
+        python3 -I -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$tmp/out" || err "TOML 语法错误：$f"
+      else
+        printf 'pre-commit: python3 没有 tomllib，跳过 %s\n' "$f" >&2
+      fi
+      ;;
+    sh)
+      if command -v shellcheck >/dev/null 2>&1; then
+        shellcheck "$tmp/out" || err "shellcheck 未通过：$f"
+      else
+        printf 'pre-commit: 未安装 shellcheck，跳过 %s（brew install shellcheck）\n' "$f" >&2
+      fi
+      ;;
+  esac
 done < "$tmp/files"
 rm -rf "$tmp"
+
+# 6. ~/.gitconfig 会盖过纳入管理的 ~/.config/git/config。这是本机状态，不是提交内容的问题，只提示、不拦截。
+[ -e "$HOME/.gitconfig" ] &&
+  printf 'pre-commit: 存在 ~/.gitconfig，会覆盖 ~/.config/git/config，请合并后删除\n' >&2
 
 exit $fail
