@@ -1,7 +1,7 @@
 #!/bin/sh
 # 公开仓库的提交前检查。启用：git config core.hooksPath .githooks
 # 只拦截能机械判断的问题；某段配置算不算隐私，仍需人工看暂存区差异。
-# 依赖：chezmoi；gitleaks 可选，未安装时跳过密钥扫描。
+# 依赖：chezmoi；gitleaks、shellcheck 可选，未安装时跳过对应检查。
 # 确认是误报时，可用 git commit --no-verify 跳过。
 
 fail=0
@@ -10,7 +10,7 @@ err() { printf '\033[31mpre-commit: %s\033[0m\n' "$*" >&2; fail=1; }
 # 1. 部署目标：家目录下的部署目标都应以 . 开头。
 #    出现 CLAUDE.md 这类名字，说明仓库自己的文件漏写进 .chezmoiignore，会被部署到 ~ 下。
 bad=$(chezmoi managed | grep -v / | grep -v '^\.')
-[ -n "$bad" ] && err "以下文件会部署到家目录，若属于仓库自身文件，请加进 .chezmoiignore：
+[ -n "$bad" ] && err "以下文件会部署到家目录，仓库自身文件请加进 .chezmoiignore，run_ 脚本请移到 .chezmoiscripts/（写进 .chezmoiignore 会让脚本不再执行）：
 $bad"
 
 # 2. 个人标识：在暂存区新增的行里查找本机名单中的字符串（每行一个，忽略大小写，# 开头为注释）。
@@ -39,5 +39,29 @@ fi
 # 4. 一致性：源目录与家目录一致（脚本和 externals 每次 apply 都会执行，不参与比较）。
 chezmoi verify --exclude=scripts,externals >/dev/null 2>&1 ||
   err "chezmoi verify 未通过：源目录与家目录不一致，先运行 chezmoi diff --exclude=scripts,externals 查看"
+
+# 5. 语法：检查暂存的 shell 和 zsh 文件，模板先渲染。shellcheck 不支持 zsh，zsh 文件只用 zsh -n 查语法。
+tmp=$(mktemp -d)
+git diff --cached --name-only --diff-filter=ACMR > "$tmp/files"
+while IFS= read -r f; do
+  case $f in
+    *.zsh | *.zsh.tmpl | dot_zshrc* | dot_zprofile*) kind="zsh" ;;
+    *.sh | *.sh.tmpl | .githooks/* | .tools/chezmoi-sandbox) kind="sh" ;;
+    *) continue ;;
+  esac
+  git show ":$f" > "$tmp/src"
+  case $f in
+    *.tmpl) chezmoi execute-template < "$tmp/src" > "$tmp/out" || { err "模板渲染失败：$f"; continue; } ;;
+    *) cp "$tmp/src" "$tmp/out" ;;
+  esac
+  if [ "$kind" = zsh ]; then
+    zsh -n "$tmp/out" || err "zsh 语法错误：$f"
+  elif command -v shellcheck >/dev/null 2>&1; then
+    shellcheck "$tmp/out" || err "shellcheck 未通过：$f"
+  else
+    printf 'pre-commit: 未安装 shellcheck，跳过 %s（brew install shellcheck）\n' "$f" >&2
+  fi
+done < "$tmp/files"
+rm -rf "$tmp"
 
 exit $fail

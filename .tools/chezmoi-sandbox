@@ -4,10 +4,13 @@
 #   例：.tools/chezmoi-sandbox /tmp/cz add /tmp/cz/home/.config/foo
 # <目录> 下自动建 src（源目录）、home（家目录）、meta（配置和状态）。
 # meta 必须在 home 之外：chezmoi 拒绝把自己的配置当成目标；-c 也不能指向 /dev/null（会报格式未知）。
+# HOME 也指向 home，否则模板里的 .chezmoi.homeDir 和脚本里的 $HOME 仍是真实家目录。
+# PATH 没有隔离：apply 会真的执行 run_ 脚本，其中的 brew 是真的；不想执行就加 --exclude=scripts。
 set -eu
 [ $# -ge 1 ] || { echo "用法: $0 <目录> <chezmoi 参数...>" >&2; exit 2; }
 dir=$1; shift
 mkdir -p "$dir/src" "$dir/home" "$dir/meta"
+dir=$(cd "$dir" && pwd) # HOME 须是绝对路径
 [ -e "$dir/meta/chezmoi.toml" ] || : > "$dir/meta/chezmoi.toml"
-exec chezmoi -S "$dir/src" -D "$dir/home" -c "$dir/meta/chezmoi.toml" \
+HOME="$dir/home" exec chezmoi -S "$dir/src" -D "$dir/home" -c "$dir/meta/chezmoi.toml" \
   --persistent-state "$dir/meta/state.boltdb" "$@"

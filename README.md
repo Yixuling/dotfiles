@@ -43,5 +43,6 @@
 ## 日常
 
 - **更新**：`chezmoi update -R`，同时更新 dotfiles、Oh My Zsh 和插件。超过 14 天没更新时，开终端会提示。
+- **新增 brew 软件**：在源目录的 `private_dot_config/homebrew/Brewfile.tmpl` 里加一行，执行 `chezmoi apply` 安装，再提交推送。另一台执行 `chezmoi update` 就会装上。只执行 `brew install` 不会同步。
 - **升级 brew 软件**：`brew upgrade`。chezmoi 只安装缺少的，不升级，也不卸载。
 - **检查 brew 软件是否装齐**：`brew bundle check --global --no-upgrade --verbose`。
