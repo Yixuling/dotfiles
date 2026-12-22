@@ -8,7 +8,7 @@
 2. ✅ 在 `.chezmoi.toml.tmpl` 里加上机器名询问 → 见「多机器」
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
-5. 纳入 `~/.config/git`：凭据 helper 改用 PATH 里的 `gh`，不写死 `/opt/homebrew/bin/gh`；`gh`、`git-delta`、`gitleaks`（pre-commit hook 要用）列进公共 Brewfile
+5. ✅ 纳入 `~/.config/git` → 见「git 配置」
 6. 逐个讨论并纳入终端和 CLI 工具的配置（ghostty、starship、mise、lazygit、eza、zed、hammerspoon、gh 等），讨论完一个纳入一个。纳入 mise 配置时，在 README 的复原流程里补上 `mise install`
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
@@ -60,6 +60,14 @@
 - **不用 `run_after_` 脚本记录时间戳**：本地经常 apply 会一直刷新时间戳，导致不提醒；这种脚本还会让 `verify` 一直失败。
 - **新机器**：刚克隆的仓库里没有 `FETCH_HEAD`，这时改看克隆时生成的 `.git/description`，避免刚装好就提示。
 - **局限**：它不联网检查，只按时间提醒。
+
+## git 配置
+
+`~/.config/git` 下的 `config`、`ignore`、`catppuccin.gitconfig` 都按普通文件纳入，不用模板。
+
+- **凭据 helper**：写成 `!gh auth git-credential`，用 PATH 里的 `gh`，不写死 Homebrew 路径。
+  - 局限：不加载 shell 环境的 GUI 程序和 launchd 任务找不到 `gh`，经 HTTPS 访问需要登录的 GitHub 仓库会失败。
+- **不要有 `~/.gitconfig`**：它存在时，`git config --global` 会写进它，而不是纳入管理的 `~/.config/git/config`，它的设置还会覆盖后者。
 
 ## 密钥与提交
 

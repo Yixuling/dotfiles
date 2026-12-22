@@ -1,0 +1,7 @@
+# 全局忽略规则，对所有仓库生效；只放系统和个人工具产生的文件，项目产物写进各项目的 .gitignore
+
+# macOS 访达
+.DS_Store
+
+# Claude Code 的本机设置
+**/.claude/settings.local.json

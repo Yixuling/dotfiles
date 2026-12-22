@@ -1,6 +1,6 @@
 # dotfiles
 
-用 [chezmoi](https://www.chezmoi.io/) 管理的个人 Mac 配置，目前包含 zsh 配置和 brew 软件清单。Oh My Zsh 及其插件由 chezmoi 克隆和更新。
+用 [chezmoi](https://www.chezmoi.io/) 管理的个人 Mac 配置，目前包含 zsh、git 配置和 brew 软件清单。Oh My Zsh 及其插件由 chezmoi 克隆和更新。
 
 设计决策和理由见 [docs/plan.md](docs/plan.md)。
 
@@ -13,6 +13,8 @@
    brew install chezmoi gh
    gh auth login
    ```
+
+   问是否用 GitHub 凭据认证 Git（Authenticate Git with your GitHub credentials）时选 No：部署后的 git 配置已经包含这项，选 Yes 会多生成一个 `~/.gitconfig`，盖过部署的配置。
 
 3. 用[官方脚本](https://mise.jdx.dev/installing-mise.html)安装 mise，位置须是默认的 `~/.local/bin/mise`。
 4. 把仓库克隆到任意目录，在仓库里初始化，按提示输入机器名：

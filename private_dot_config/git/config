@@ -1,0 +1,92 @@
+# git 全局配置。不要另建 ~/.gitconfig：它会覆盖这里的设置，git config --global 也会改写到它里面
+
+# ---- 身份 ----
+
+[user]
+	name = Kiddo
+	email = yixuling@gmail.com
+
+# ---- 仓库与提交 ----
+
+[init]
+	defaultBranch = main
+
+[commit]
+	# 编辑提交信息时，在下方附上完整 diff
+	verbose = true
+
+# ---- 分支与同步 ----
+
+[branch]
+	# 最近有提交的分支排在前面
+	sort = -committerdate
+
+[fetch]
+	# 远端已删除的分支，同步清掉本地的远程跟踪分支
+	prune = true
+
+[pull]
+	rebase = true
+
+[push]
+	# 首次推送新分支时自动设置上游，不用加 -u
+	autoSetupRemote = true
+
+# ---- 变基与合并 ----
+
+[rebase]
+	# 工作区有改动时先暂存、完成后恢复；否则 pull.rebase 会让 git pull 直接报错
+	autoStash = true
+
+[merge]
+	# 冲突标记里附上共同祖先的内容
+	conflictStyle = zdiff3
+
+[rerere]
+	# 记住冲突的解法，再遇到相同冲突时自动套用
+	enabled = true
+
+# ---- diff 与 delta ----
+
+[core]
+	pager = delta
+
+[interactive]
+	# 让 git add -p 也用 delta 显示
+	diffFilter = delta --color-only
+
+[diff]
+	algorithm = histogram
+	# 用单独的颜色标出移动过的行，配色由 delta 主题的 map-styles 决定
+	colorMoved = plain
+
+[delta]
+	# 在分页器里用 n / N 跳到下一个 / 上一个文件
+	navigate = true
+	features = catppuccin-mocha
+
+[include]
+	# 上面 features 引用的主题；路径相对本文件所在目录
+	path = catppuccin.gitconfig
+
+# ---- 命令行体验 ----
+
+[column]
+	# 输出到终端时，分支、标签等列表分多列显示
+	ui = auto
+
+[help]
+	# 命令拼错时，询问是否执行最接近的命令
+	autoCorrect = prompt
+
+# ---- GitHub 凭据 ----
+
+# 空的 helper 用来清掉系统级的 osxkeychain，只留 gh；需先执行 gh auth login
+
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
