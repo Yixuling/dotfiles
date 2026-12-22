@@ -1,6 +1,6 @@
 # dotfiles
 
-用 [chezmoi](https://www.chezmoi.io/) 管理的个人 Mac 配置，目前包含 zsh、git、Ghostty 配置和 brew 软件清单。Oh My Zsh 及其插件由 chezmoi 克隆和更新。
+用 [chezmoi](https://www.chezmoi.io/) 管理的个人 Mac 配置，目前包含 zsh、git、Ghostty、Starship 配置和 brew 软件清单。Oh My Zsh 及其插件由 chezmoi 克隆和更新。
 
 设计决策和理由见 [docs/plan.md](docs/plan.md)。
 
