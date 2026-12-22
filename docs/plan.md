@@ -9,7 +9,7 @@
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. ✅ 纳入 `~/.config/git` → 见「git 配置」
-6. 逐个讨论并纳入终端和 CLI 工具的配置（ghostty、starship、mise、lazygit、eza、zed、hammerspoon、gh 等），讨论完一个纳入一个。纳入 mise 配置时，在 README 的复原流程里补上 `mise install`
+6. 逐个讨论并纳入终端和 CLI 工具的配置（starship、mise、lazygit、eza、zed、hammerspoon、gh 等），讨论完一个纳入一个。已纳入：ghostty。纳入 mise 配置时，在 README 的复原流程里补上 `mise install`
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
@@ -39,6 +39,7 @@
 - **Brewfile**：源文件是 `private_dot_config/homebrew/Brewfile.tmpl`，部署到 `~/.config/homebrew/Brewfile`，这是 `brew bundle --global` 的默认位置。
   - 初版用 `brew bundle dump --formula --cask --tap` 生成，之后手动增删。不收 VS Code 扩展和 uv 工具，它们各有自己的管理方式。
   - 先全部放进公共段，第二台明确不要某个软件时，再移到本机段。
+  - 机器上已手动安装的 App 要先用 `brew install --cask --adopt <名字>` 接管。终端程序需要有「系统设置 → 隐私与安全性 → App 管理」权限，否则会报 `Operation not permitted`。
 - **安装脚本**：`.chezmoiscripts/run_onchange_after_install-packages.sh.tmpl` 执行 `brew bundle install --no-upgrade`。
   - 放在 `.chezmoiscripts/` 里：放在根目录时，pre-commit hook 会把它当成误部署到家目录的文件而拦下。
   - 用 `after`：先部署好配置文件，某个软件装失败也不影响。失败后下次 apply 会重试。

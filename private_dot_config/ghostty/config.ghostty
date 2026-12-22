@@ -1,0 +1,71 @@
+# Ghostty 配置。查看全部选项和默认值：ghostty +show-config --default --docs
+
+# ---- 字体与外观 ----
+
+theme = Catppuccin Mocha
+font-family = Maple Mono NF CN
+font-thicken = true
+adjust-cell-height = 10%
+
+# ---- 光标 ----
+
+cursor-style = bar
+cursor-style-blink = true
+cursor-opacity = 0.8
+
+# ---- 窗口与分屏 ----
+
+window-padding-x = 12
+window-padding-y = 12
+# 窗口放不下整数个字符时，把多出的空隙分摊到四边
+window-padding-balance = true
+# 退出后再打开，恢复窗口、标签页和分屏
+window-save-state = always
+
+macos-titlebar-style = tabs
+macos-titlebar-proxy-icon = hidden
+
+unfocused-split-opacity = 0.85
+# 鼠标移到哪个分屏，焦点就跟到哪个
+focus-follows-mouse = true
+
+# ---- 输入与剪贴板 ----
+
+# 只把左 Option 当 Alt 用，右 Option 保留 macOS 的特殊字符输入
+macos-option-as-alt = left
+
+# precision 是触控板（默认 1），discrete 是鼠标滚轮（默认 3）
+mouse-scroll-multiplier = precision:3,discrete:3
+mouse-hide-while-typing = true
+
+# 选中即复制到系统剪贴板
+copy-on-select = clipboard
+
+# ---- 快速终端 ----
+
+quick-terminal-size = 45%
+quick-terminal-animation-duration = 0.15
+# 在鼠标所在的屏幕上弹出
+quick-terminal-screen = mouse
+
+# ---- Shell 集成与通知 ----
+
+# 在默认功能之外再开两项：
+#   sudo     sudo 时保留 terminfo
+#   ssh-env  SSH 时把 TERM 换成 xterm-256color，避免远端不认识 xterm-ghostty
+shell-integration-features = sudo,ssh-env
+
+# 命令结束时如果所在窗口没有焦点，就发系统通知，不响铃
+notify-on-command-finish = unfocused
+notify-on-command-finish-action = no-bell,notify
+
+# ---- 快捷键 ----
+
+# global: 表示系统级热键，Ghostty 不在前台也生效
+keybind = global:cmd+alt+grave_accent=toggle_quick_terminal
+keybind = cmd+shift+r=prompt_tab_title
+
+# ---- 更新 ----
+
+# 有新版本时只提醒，不自动下载
+auto-update = check
