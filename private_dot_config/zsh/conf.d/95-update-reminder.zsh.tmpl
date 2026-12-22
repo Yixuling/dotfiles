@@ -1,0 +1,12 @@
+# 超过 14 天没拉取 dotfiles 时提示一行；提示的命令同时更新 dotfiles、OMZ 和第三方插件
+# 带 -R 是因为 OMZ 和插件各有 14 天周期，起点与这里不同，不强制刷新可能被跳过
+# 只看文件修改时间，不联网、不 fork 外部命令，不影响启动速度
+
+# git pull 每次都会写 FETCH_HEAD，没有新提交也写；刚克隆的仓库没有它，改看克隆时生成、之后不再变动的 description
+_update_stamp={{ .chezmoi.sourceDir | quote }}/.git/FETCH_HEAD
+[[ -e "$_update_stamp" ]] || _update_stamp="${_update_stamp:h}/description"
+
+# 336 小时 = 14 天，与 .chezmoiexternal.toml 的 refreshPeriod 一致；不用 m+14，它按整天取整，满 15 天才成立
+_update_due=("$_update_stamp"(Nmh+336))
+(( $#_update_due )) && print -r -- "dotfiles、OMZ 和插件已超过 14 天未更新，执行 chezmoi update -R"
+unset _update_stamp _update_due

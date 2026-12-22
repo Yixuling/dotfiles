@@ -6,7 +6,7 @@
 
 1. ✅ 写入 `CLAUDE.md`、本文件，并加上 pre-commit hook
 2. ✅ 在 `.chezmoi.toml.tmpl` 里加上机器名询问 → 见「多机器」
-3. 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
+3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. 纳入 `~/.config/git`：凭据 helper 改用 PATH 里的 `gh`，不写死 `/opt/homebrew/bin/gh`；`gh`、`git-delta`、`gitleaks`（pre-commit hook 要用）列进公共 Brewfile
 6. 逐个讨论并纳入终端和 CLI 工具的配置（ghostty、starship、mise、lazygit、zellij、eza、zed、hammerspoon、gh 等），讨论完一个纳入一个
@@ -28,19 +28,22 @@
 
 ## 依赖
 
-现状：以下依赖需要在新机器上手动装好，chezmoi 不负责安装。
+以下依赖目前要在新机器上手动装好：
 
-- Oh My Zsh，以及 `60-plugins.zsh` 里列出的 4 个第三方插件
 - brew 软件：fzf、fd、eza、bat、vivid、starship、zoxide
 - mise
 
-计划：
+由 chezmoi 安装的：
 
-- **OMZ 和插件**：在 `.chezmoiexternal.toml` 里用 `type = "git-repo"` 声明，配置 `refreshPeriod = "336h"`、`pull.args = ["--ff-only"]`。分叉时停下来，不自动合并。
-  - 接管本机已有的目录前，先核对 remote 和工作区是否干净。chezmoi 对已存在的目录只执行 `git pull`，不会核对 URL。
-  - 关闭 OMZ 自带的更新。相关设置要放在 `source oh-my-zsh.sh` 之前。
+- **OMZ 和插件**：在 `.chezmoiexternal.toml` 里用 `type = "git-repo"` 声明，不存在时克隆，已存在时每 14 天最多拉取一次。
+  - `pull.args = ["--ff-only"]`：分叉时停下来，不自动合并。这时整个 apply 会报错中止，处理好分叉后重新执行。
+  - chezmoi 对已存在的目录只执行 `git pull`，不会核对 URL。接管已有目录前，先核对 remote 和工作区是否干净。
+  - OMZ 自带的更新已在 `60-plugins.zsh` 里关闭。
   - 更新时会直接运行上游的新代码。我们接受这个风险，出了问题用 `git reflog` 回退。
   - 需要强制刷新时执行 `chezmoi apply -R`。
+
+计划：
+
 - **Brewfile**：
   - 用 `brew bundle dump --formula --cask --tap` 生成，不收 VS Code 扩展和 uv 工具，它们各有自己的管理方式。
   - 先全部放进公共段，第二台明确不要某个软件时，再移到本机段。
@@ -50,16 +53,16 @@
   - 手动卸载了某个软件的话，脚本不会自动补装，可以用 `brew bundle check` 检查。
 - **mise**：用官方安装脚本安装到 `~/.local/bin/mise`，不放进 Brewfile。`80-tools.zsh` 生成补全时写死了这个路径。复原时手动执行官方安装脚本，再执行 `mise install`。
 
-## 更新提醒（计划）
+## 更新提醒
 
-取代 OMZ 原来的更新提示，统一提醒更新 dotfiles、OMZ 和插件三样。
+由 `95-update-reminder.zsh.tmpl` 实现，统一提醒更新 dotfiles、OMZ 和插件三样。做成模板是因为它要知道源目录在哪。
 
-- **怎么判断**：zsh 启动时，用 glob 限定符检查源仓库 `.git/FETCH_HEAD` 的修改时间，不调用外部命令。超过 14 天就打印一行提示，让你执行 `chezmoi update`。只打印提示，不弹询问，免得卡住新开的终端。
-- **为什么看这个文件**：`chezmoi update` 会执行 `git pull`，即使没有新提交，也会写入 `FETCH_HEAD`。`refreshPeriod` 同样是 14 天，所以那次 update 也会把 externals 一起拉取下来。
+- **怎么判断**：zsh 启动时，用 glob 限定符检查源仓库 `.git/FETCH_HEAD` 的修改时间，不调用外部命令。超过 14 天就打印一行提示，让你执行 `chezmoi update -R`。只打印提示，不弹询问，免得卡住新开的终端。
+- **为什么看这个文件**：`chezmoi update` 会执行 `git pull`，即使没有新提交，也会写入 `FETCH_HEAD`。
+- **为什么带 `-R`**：externals 的 14 天周期从各自上次拉取算起，和 `FETCH_HEAD` 的起点不同。不强制刷新时，还在周期内的 externals 会被跳过，提示却已经消失。
 - **不用 `run_after_` 脚本记录时间戳**：本地经常 apply 会一直刷新时间戳，导致不提醒；这种脚本还会让 `verify` 一直失败。
-- **新机器**：刚克隆的仓库里没有 `FETCH_HEAD`，这时改用克隆时间计算，避免刚装好就提示。
+- **新机器**：刚克隆的仓库里没有 `FETCH_HEAD`，这时改看克隆时生成的 `.git/description`，避免刚装好就提示。
 - **局限**：它不联网检查，只按时间提醒。
-- **实现**：提醒脚本需要知道源目录在哪，所以要单独做成一个 `.tmpl` 文件。
 
 ## 密钥与提交
 
@@ -74,7 +77,7 @@
 1. 安装 Homebrew，并执行安装器最后提示的 `shellenv` 命令，确认当前 shell 能找到 `brew`。
 2. `brew install chezmoi gh`，然后 `gh auth login`。
 3. 用官方脚本安装 mise。
-4. 手动装好「依赖」一节里列出的 OMZ、插件和 brew 软件。
+4. 手动装好「依赖」一节里列出的 brew 软件。OMZ 和插件由第 6 步的 apply 克隆。
 5. 把仓库克隆到任意目录，执行 `chezmoi init --source <该目录>`，按提示输入机器名。然后在仓库里执行 `git config core.hooksPath .githooks`，并创建 `.git/info/denylist`。
 6. 执行 `chezmoi diff`，检查会覆盖哪些现有文件，确认后执行 `chezmoi apply`。
 7. 执行 `mise install`，然后开一个新的 login shell 验证。

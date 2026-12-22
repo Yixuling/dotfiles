@@ -1,6 +1,6 @@
 # OMZ 插件与 zsh-autosuggestions、fzf-tab 的设置；加载 OMZ，并在加载后覆盖其两处默认值（SHARE_HISTORY、WORDCHARS）
 
-# 第三方插件须手动克隆到 ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/：
+# OMZ 和第三方插件由 chezmoi 克隆、更新（源目录的 .chezmoiexternal.toml），增删第三方插件时两处同步改：
 #   Aloxaf/fzf-tab  zsh-users/zsh-autosuggestions  zsh-users/zsh-syntax-highlighting  zsh-users/zsh-history-substring-search
 # 顺序有约束（见各插件 README）：fzf-tab 须先于会包装 widget 的插件（如 zsh-autosuggestions）；
 # zsh-history-substring-search 须在 zsh-syntax-highlighting 之后
@@ -43,6 +43,9 @@ zstyle ':fzf-tab:complete:(kill|ps):argument-rest' fzf-preview \
 
 zstyle ':fzf-tab:complete:git-*:argument-rest' fzf-preview \
   'GIT_PAGER=cat git help "$word" 2>/dev/null | col -bx | head -50'
+
+# 关闭 OMZ 自带的更新检查，更新由 chezmoi 负责，提醒见 95-update-reminder.zsh；须在加载 OMZ 之前设置
+zstyle ':omz:update' mode disabled
 
 source "$ZSH/oh-my-zsh.sh"
 
