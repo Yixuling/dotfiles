@@ -37,6 +37,7 @@ fi
 
 # rp = rex project：切到项目的 Rex 会话，没有就在项目目录新建（会话名取目录名）
 # rp 无参数时用 fzf 从 ~/Projects、~/Developer 选；参数可以是项目名或目录路径
+# 项目列表规则和 Rex 的 ⌘O（~/.config/rex/init.lua）相同，要一起改
 # 需要 Rex App 开启 Remote Control 才能切换显示；关着时只创建会话并打印 ID
 rp() {
   command -v rex >/dev/null 2>&1 || { echo "rp: rex not found" >&2; return 1; }
