@@ -1,0 +1,88 @@
+{
+  "lineLayout": "expanded",
+  "showSeparators": false,
+  "elementOrder": [
+    "project",
+    "context",
+    "usage",
+    "addedDirs",
+    "promptCache",
+    "cacheHitRate",
+    "environment",
+    "tools",
+    "skills",
+    "mcp",
+    "agents",
+    "todos",
+    "sessionTime",
+    "sessionTokens"
+  ],
+  "gitStatus": {
+    "showFileStats": true,
+    "showAheadBehind": true,
+    "pushWarningThreshold": 3,
+    "pushCriticalThreshold": 10,
+    "showWorktree": true
+  },
+  "projectLineOrder": [
+    "model",
+    "project",
+    "sessionName",
+    "advisor",
+    "version",
+    "extra",
+    "duration",
+    "speed",
+    "auth",
+    "cost"
+  ],
+  "display": {
+    "contextValue": "both",
+    "modelFormat": "compact",
+    "sevenDayThreshold": 0,
+    "showAdvisor": false,
+    "showTools": true,
+    "showAgents": true,
+    "showTodos": true,
+    "showDuration": true,
+    "showConfigCounts": true,
+    "showSessionName": true,
+    "showSessionTokens": false,
+    "showCost": true,
+    "showPromptCache": true,
+    "promptCacheTtlSeconds": 3600,
+    "showEffortLevel": true,
+    "showTokenBreakdown": true,
+    "showSpeed": false,
+    "showSkills": true,
+    "showMcp": true,
+    "showCompactions": true,
+    "toolsMaxVisible": 6,
+    "mergeGroups": [
+      [
+        "promptCache",
+        "cacheHitRate"
+      ],
+      [
+        "context",
+        "usage"
+      ],
+      [
+        "sessionTime",
+        "sessionTokens"
+      ]
+    ],
+    "showAddedDirs": true,
+    "usagePace": true,
+    "showCacheHitRate": true,
+    "hourCycle": "h23",
+    "contextWarningThreshold": 50,
+    "contextCriticalThreshold": 70,
+    "showLastResponseAt": true,
+    "timeFormat": "relative",
+    "promptCacheFormat": "relative",
+    "showLastTurnTokens": true,
+    "usageWarningThreshold": 70,
+    "usageCriticalThreshold": 85
+  }
+}

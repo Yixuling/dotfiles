@@ -31,3 +31,14 @@ private_Library/*Rime/*.userdb/
 /*dot_orbstack/
 /*dot_trove/
 /*dot_vscode-shared/
+# Claude Code：只放行 .chezmoiignore 里同样的几项，其余含会话、历史和明文 key。git 不能放行已排除目录里的文件，所以逐层写
+/*dot_claude.json*
+/*dot_claude/*
+!/*dot_claude/CLAUDE.md
+!/*dot_claude/private_settings.json
+!/*dot_claude/plugins/
+/*dot_claude/plugins/*
+!/*dot_claude/plugins/executable_claude-hud-wrapper.sh
+!/*dot_claude/plugins/claude-hud/
+/*dot_claude/plugins/claude-hud/*
+!/*dot_claude/plugins/claude-hud/private_config.json

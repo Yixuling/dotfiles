@@ -1,0 +1,156 @@
+{
+  "cleanupPeriodDays": 180,
+  "env": {},
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "ask": [
+      "Bash(trove keys --capture:*)"
+    ],
+    "defaultMode": "auto"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rtk hook claude"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "enableArtifact": false,
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/plugins/claude-hud-wrapper.sh",
+    "refreshInterval": 60
+  },
+  "enabledPlugins": {
+    "waza@waza": true,
+    "kami@kami": false,
+    "mattpocock-skills@claude-plugins-official": true,
+    "claude-md-management@anthropic-plugin-directory": true,
+    "codex@openai-codex": false,
+    "claude-hud@claude-hud": false,
+    "cc-plugin-you-should-know@builtin": true,
+    "telegram@claude-plugins-official": false,
+    "frontend-design@anthropic-plugin-directory": false,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": false,
+    "obsidian@obsidian-skills": false,
+    "cloudflare@claude-plugins-official": false,
+    "typesafe@typesafe-ai": false,
+    "playwright@anthropic-plugin-directory": false
+  },
+  "extraKnownMarketplaces": {
+    "waza": {
+      "source": {
+        "source": "github",
+        "repo": "tw93/Waza"
+      },
+      "autoUpdate": true
+    },
+    "kami": {
+      "source": {
+        "source": "github",
+        "repo": "tw93/kami"
+      },
+      "autoUpdate": true
+    },
+    "openai-codex": {
+      "source": {
+        "source": "github",
+        "repo": "openai/codex-plugin-cc"
+      },
+      "autoUpdate": true
+    },
+    "claude-hud": {
+      "source": {
+        "source": "github",
+        "repo": "jarrodwatts/claude-hud"
+      },
+      "autoUpdate": true
+    },
+    "ui-ux-pro-max-skill": {
+      "source": {
+        "source": "github",
+        "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
+      },
+      "autoUpdate": true
+    },
+    "obsidian-skills": {
+      "source": {
+        "source": "github",
+        "repo": "kepano/obsidian-skills"
+      },
+      "autoUpdate": true
+    },
+    "typesafe-ai": {
+      "source": {
+        "source": "github",
+        "repo": "typesafe-ai/skills"
+      },
+      "autoUpdate": true
+    }
+  },
+  "language": "中文",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": "auto"
+    }
+  },
+  "pluginConfigs": {
+    "cc-plugin-easel@builtin": {
+      "options": {
+        "autoCharts": true
+      }
+    }
+  },
+  "timeFormat": "24-hour",
+  "theme": "auto",
+  "idleCompaction": true,
+  "switchModelsOnFlag": true,
+  "terminalProgressBarEnabled": true
+}

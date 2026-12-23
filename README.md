@@ -16,6 +16,7 @@
 | 命令行工具 | git（用 delta 显示差异）、gh、eza、fd |
 | 语言运行时 | [mise](https://mise.jdx.dev/) 管理 Node.js、Python、Java、.NET、Rust 等；uv 只用 mise 装的 Python |
 | 输入法 | [鼠须管](https://rime.im/)和[雾凇拼音](https://github.com/iDvel/rime-ice)的外观、按键和候选定制 |
+| 编码代理 | [Claude Code](https://code.claude.com/docs) 的全局指令、设置和状态栏 |
 | 桌面 | [Hammerspoon](https://www.hammerspoon.org/) 窗口快捷键、[Zed](https://zed.dev/) 编辑器 |
 | 软件清单 | [Brewfile](private_dot_config/homebrew/Brewfile.tmpl)，按用途分组，每项都有说明 |
 
@@ -108,6 +109,18 @@
 
    以后更新方案和词库，也是执行 `rime-ice`。
 
+1. 装好 Claude Code 后，生成 rtk 的说明文件，接入 Rex，并安装状态栏用的 claude-hud 插件（状态栏脚本直接运行它，不用启用）：
+
+   ```sh
+   rtk init -g --auto-patch
+   rex skill setup --session-naming
+   claude plugin marketplace add jarrodwatts/claude-hud
+   claude plugin install claude-hud@claude-hud
+   claude plugin disable claude-hud@claude-hud
+   ```
+
+   执行后看一遍 `chezmoi diff`：这些命令可能改写已部署的 `~/.claude/settings.json`。
+
 1. 装好 Claude Code 和 Codex 后，给它们接入 Context7（查库文档的 MCP 服务），按提示登录，接入方式选 MCP：
 
    ```sh
@@ -163,6 +176,7 @@
 ```text
 .
 ├── dot_zshrc、dot_zprofile   # zsh 入口和登录环境
+├── dot_claude/               # Claude Code 的全局指令、设置和状态栏
 ├── private_dot_config/       # 各工具的配置
 │   ├── homebrew/             # brew 软件清单
 │   └── zsh/conf.d/           # zsh 配置，按编号顺序加载

@@ -46,3 +46,14 @@ Library/Rime/*.userdb/**
 .orbstack/**
 .trove/**
 .vscode-shared/**
+
+# Claude Code 的会话、历史和登录状态，MCP 配置含明文 key；只放行 ! 开头的几项
+.claude.json*
+.claude/**
+!.claude
+!.claude/CLAUDE.md
+!.claude/settings.json
+!.claude/plugins
+!.claude/plugins/claude-hud-wrapper.sh
+!.claude/plugins/claude-hud
+!.claude/plugins/claude-hud/config.json

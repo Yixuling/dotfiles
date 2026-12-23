@@ -2,7 +2,7 @@
 
 已定的决策和理由。已定的事项不要重新讨论，除非实施时发现它行不通。
 
-暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
+暂不纳入：`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
 ## 多机器
 
@@ -114,6 +114,20 @@
 - **不纳入 `my_phrase.txt`**：里面有证件号和邮箱，在机器之间手动复制。缺少它时只是没有这些短语。
 - **不纳入 `*.userdb`、`installation.yaml`、`user.yaml`、`build/`**：分别是输入习惯记录、本机安装信息、状态和编译结果，都是自动生成的。
 - **`.chezmoiignore` 和 `.gitignore` 都排除了 `my_phrase.txt` 和 `*.userdb`**：本机名单和 gitleaks 不一定认得出里面的内容。
+
+## Claude Code 配置
+
+用官方方式手动安装，不放进 Brewfile，因为它会自己更新。以下四个文件按普通文件纳入，不用模板：
+
+- **`~/.claude/CLAUDE.md`**：全局指令，已确认可以公开。
+- **`~/.claude/settings.json`**：权限、hook、插件和插件市场清单。Claude Code 也会改写它，`re-add` 前先看差异。路径写成 `~/` 开头，不写用户名。
+- **`~/.claude/plugins/claude-hud-wrapper.sh` 和 `claude-hud/config.json`**：状态栏的定制脚本和显示布局。脚本直接运行插件缓存里的代码，所以 claude-hud 插件要装，但不用启用。
+
+其余都不纳入：
+
+- **`~/.claude` 里的其他内容**：会话和历史可能含任何粘贴过的内容，所以两层 ignore 都排除整个目录，只放行上面四个文件。新增要纳入的文件时，两边都要加放行规则。
+- **`~/.claude.json`**：MCP 配置含明文 key，又会被频繁改写，两层 ignore 都排除了它。
+- **`RTK.md`、Rex 的技能**：由 `rtk init -g` 和 `rex skill setup` 生成，见 README。
 
 ## 其他 CLI 工具
 
