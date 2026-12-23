@@ -28,5 +28,19 @@ setopt HIST_REDUCE_BLANKS
 
 # ---- 密钥过滤 ----
 
-# 整行匹配任一模式的命令不写入历史，避免 export XXX_TOKEN=... 把密钥明文留在历史文件里（区分大小写）
-HISTORY_IGNORE='(*TOKEN=*|*SECRET=*|*PASSWORD=*|*API_KEY=*)'
+# 含密钥的命令和 noh 暂停期间的命令不写入历史文件，↑ 键在当前会话里仍能翻到
+# 不用 HISTORY_IGNORE：它区分大小写。按常见写法识别，认不出的（如 curl -u 用户:密码）在命令前加空格或先执行 noh
+_history_filter() {
+  # 返回 2：只留在内存里，不写入文件
+  (( ${_history_paused:-0} )) && return 2
+  case "${(L)1}" in
+    # 变量赋值和 --xxx=：FOO_TOKEN=、DB_PASS=、--password=、OPENAI_KEY=
+    *(token|secret|password|passwd|pass|pwd|_key|api-key|apikey)=*) return 2 ;;
+    # 用空格分隔的参数：--password xxx
+    *--(token|secret|password|api-key)\ *) return 2 ;;
+    # HTTP 认证头
+    *(bearer|authorization:)\ *) return 2 ;;
+  esac
+  return 0
+}
+zshaddhistory_functions+=(_history_filter)

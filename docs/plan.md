@@ -31,7 +31,7 @@
   - 初版用 `brew bundle dump --formula --cask --tap` 生成，之后手动增删，按用途分组。不要重新 dump 覆盖，会丢掉分组和注释。不收 VS Code 扩展，它有自己的管理方式；也不收 Python 命令行工具，它们由 mise 管理。
   - 先全部放进公共段，第二台明确不要某个软件时，再移到本机段。
   - 机器上已手动安装的 App 要先接管：退出 App（开着时接管，1Password 崩溃过），再执行 `brew install --cask --adopt <名字>`。终端程序需要有「系统设置 → 隐私与安全性 → App 管理」权限，否则会报 `Operation not permitted`。
-- **`~/.config/homebrew/brew.env`**：brew 自己的环境变量，按普通文件纳入。写在这里而不是 zsh 里，这样安装脚本等不加载 zsh 配置的进程调用 brew 时也生效。同目录的 `trust.json.lock` 是自动生成的，不纳入。
+- **`~/.config/homebrew/brew.env`**：brew 自己的环境变量，按普通文件纳入。brew 只在有 `XDG_CONFIG_HOME` 时读这个位置，它在 `dot_zprofile` 里设置；从 GUI 等没有这个变量的环境调用 brew 时不生效。同目录的 `trust.json.lock` 是自动生成的，不纳入。
 - **安装脚本**：`.chezmoiscripts/run_onchange_after_install-packages.sh.tmpl` 执行 `brew bundle install --no-upgrade`。
   - 放在 `.chezmoiscripts/` 里：放在根目录时，pre-commit hook 会把它当成误部署到 Home 目录的文件而拦下。
   - 用 `after`：先部署好配置文件，某个软件装失败也不影响。失败后下次 apply 会重试。
@@ -159,7 +159,9 @@
 
 这些目录里没有要纳入的配置，丢了可以重新生成或重新登录。软件本身是否保留、怎么安装，不在这里定。
 
-可能含凭据或隐私，`.chezmoiignore` 和 `.gitignore` 都排除了：
+`.chezmoiignore` 和 `.gitignore` 默认排除 Home 目录下所有以 `.` 开头的条目，只放行已纳入的。不逐个列出要排除的目录，因为漏列时（如 `~/.ssh`、`~/.netrc`）没有任何提示。
+
+可能含凭据或隐私：
 
 - `~/.aspnet`：本机 HTTPS 开发证书，可能含私钥。
 - `~/.cargo`：rustup 和它的命令链接；`cargo login` 会把令牌写进来。

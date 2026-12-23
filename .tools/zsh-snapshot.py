@@ -37,7 +37,7 @@ for v in ${(ok)parameters[(R)*export*]}; do
   esac
 done
 print '## vars'
-for v in HISTFILE HISTSIZE SAVEHIST WORDCHARS ZSH_COMPDUMP HISTORY_IGNORE ZSH_CONFIG_DIR \
+for v in HISTFILE HISTSIZE SAVEHIST WORDCHARS ZSH_COMPDUMP zshaddhistory_functions ZSH_CONFIG_DIR \
   ${(k)parameters[(I)ZSH_AUTOSUGGEST*]}; do
   print -r -- "$v=${(P)v}"
 done

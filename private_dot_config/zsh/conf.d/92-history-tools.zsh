@@ -94,33 +94,23 @@ delh() {
   echo "History entries deleted."
 }
 
-# 暂停当前 session 的历史记录（命令不再写入 HISTFILE；↑ 键仍可导航内存历史）
+# 暂停当前 session 的历史记录：命令不写入 HISTFILE，恢复后也不会补写；↑ 键仍可翻到
+# 靠 30-history.zsh 的 _history_filter 生效。不能用 unset HISTFILE：恢复后 zsh 会把暂停期间的命令补写进去
 noh() {
-  if [[ -n "${_HISTFILE_SAVED+x}" ]]; then
+  if (( ${_history_paused:-0} )); then
     echo "Already paused." >&2
     return 1
   fi
-  [[ -n "$HISTFILE" ]] || {
-    echo "HISTFILE is not set." >&2
-    return 1
-  }
-  _HISTFILE_SAVED="$HISTFILE"
-  unset HISTFILE
+  typeset -g _history_paused=1
   echo "History recording paused."
 }
 
 # 恢复当前 session 的历史记录
 yoh() {
-  if [[ -z "${_HISTFILE_SAVED+x}" ]]; then
+  if (( ! ${_history_paused:-0} )); then
     echo "History recording is not paused." >&2
     return 1
   fi
-  [[ -n "$_HISTFILE_SAVED" ]] || {
-    echo "Saved HISTFILE path is empty, cannot restore." >&2
-    unset _HISTFILE_SAVED
-    return 1
-  }
-  HISTFILE="$_HISTFILE_SAVED"
-  unset _HISTFILE_SAVED
+  unset _history_paused
   echo "History recording resumed."
 }

@@ -19,11 +19,11 @@
 |---|---|
 | 已纳入的普通文件 | 直接改 Home 目录里的实际文件，看过 `chezmoi diff` 后再按路径 `chezmoi re-add <文件>`；不带路径的 `re-add` 会把所有改动一起收进来 |
 | 模板（`.tmpl`） | 改源目录里的模板，然后 `chezmoi diff`、`chezmoi apply`。`re-add` 不会覆盖模板 |
-| 新文件 | 审核内容，按「整理新纳入的配置」整理后 `chezmoi add` |
+| 新文件 | 审核内容，按「整理新纳入的配置」整理后 `chezmoi add`。直接放在 Home 目录下、以 `.` 开头的，先在 `.chezmoiignore` 和 `.gitignore` 里放行 |
 | 新模板（`.tmpl`） | 先看 Home 目录里有没有同名文件，有就对比并备份，再在源目录写模板并 `chezmoi apply` |
 | 符号链接 | 先确认链接目标在其他机器上也存在，再 `chezmoi add --template-symlinks`。这个参数只把指向 Home 目录或源目录内部的绝对路径改写成模板变量 |
 | 安装器自动写入的内容 | 先判断要不要保留，不要顺手收进来，见「已知干扰」 |
-| 工具自动生成的文件、登录状态、本地数据库 | 不纳入，在 `docs/plan.md` 记一行原因；可能含凭据的，再同时写进 `.chezmoiignore` 和 `.gitignore` |
+| 工具自动生成的文件、登录状态、本地数据库 | 不纳入，在 `docs/plan.md` 记一行原因。Home 目录下以 `.` 开头的条目默认已被两层 ignore 排除；在 `~/.config`、`~/Library` 里且可能含凭据的，要同时写进 `.chezmoiignore` 和 `.gitignore` |
 | 移除工具 | 备份配置；`rg --hidden -n -i -M 200 -g '!**/raycast/extensions/**' <工具> . ~/.config` 找全仓库和 `~/.config` 里的引用（含注释；`-M` 不打印超长行，压缩过的文件一行就有几百 KB）；再用 `rg -l -i -g package.json <工具> ~/.config/raycast/extensions` 查有没有 Raycast 扩展依赖它；删 Brewfile 条目并 apply；确认它没在运行后 `brew uninstall`；`trash` 配置和状态目录。另一台要手动卸载，chezmoi 不会卸载软件 |
 
 **讨论新工具**：`.tools/config-coverage` 列出 `~/.config` 下和 Home 目录里以 `.` 开头、还没有结论的条目，每个按下面的流程处理。
@@ -59,7 +59,7 @@
   - 每次克隆后执行 `git config core.hooksPath .githooks`，并创建本机名单 `.git/info/denylist`，每行写一个个人标识：`/Users/<用户名>`、私有仓库名。
   - 确认是 gitleaks 误报时，在该行加 `gitleaks:allow` 注释；其他误报用 `--no-verify` 跳过。
 - **提交前检查**：hook 拦不住需要判断的内容，所以仍要看一遍暂存区的全部差异，包括链接目标、Brewfile 里的 tap 地址、工具配置里的服务器地址和账户名。chezmoi 的 secret 警告要逐条核对。
-  - 已知误报：`30-history.zsh` 里的 `HISTORY_IGNORE` 规则。
+  - 已知误报：`30-history.zsh` 里的密钥过滤规则。
 - **需要密钥时**：用 chezmoi 模板配合 1Password CLI（`op`）读取，具体见 `docs/plan.md`「密钥与提交」。
 
 ## 工具

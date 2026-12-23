@@ -32,39 +32,25 @@ private_dot_config/*NuGet/
 private_Library/*Rime/*my_phrase.txt
 private_Library/*Rime/*.userdb/
 
-# ---- Home 目录里可能含凭据、私钥或会话内容的目录，原因见 docs/plan.md ----
+# ---- Home 目录下以 . 开头的文件和目录 ----
 
-/*dot_aspnet/
-/*dot_cargo/
-/*dot_copilot/
-/*dot_docker/
-/*dot_dropbox/
-/*dot_gemini/
-/*dot_gnupg/
-/*dot_grokbot/
-/*dot_junie/
-/*dot_kube/
-/*dot_m2/
-/*dot_nuget/
-/*dot_ollama/
-/*dot_orbstack/
-/*dot_trove/
-/*dot_vscode-shared/
+# 默认全部拦下，很多含凭据、私钥或会话内容；只放行已纳入的几项
+/*dot_*
+!/dot_zprofile
+!/dot_zshrc
+!/private_dot_config/
+!/dot_claude/
 
-# ---- 编码代理 ----
+# ---- Claude Code ----
 
-# Claude Code：只放行 .chezmoiignore 里同样的几项，其余含会话、历史和明文 key
+# 只放行 .chezmoiignore 里同样的几项，其余含会话、历史和明文 key
 # git 不能放行已排除目录里的文件，所以逐层写
-/*dot_claude.json*
-/*dot_claude/*
-!/*dot_claude/CLAUDE.md
-!/*dot_claude/private_settings.json
-!/*dot_claude/plugins/
-/*dot_claude/plugins/*
-!/*dot_claude/plugins/executable_claude-hud-wrapper.sh
-!/*dot_claude/plugins/claude-hud/
-/*dot_claude/plugins/claude-hud/*
-!/*dot_claude/plugins/claude-hud/private_config.json
-
-# Codex 的登录状态、会话和记忆，config.toml 含明文 key
-/*dot_codex/
+/dot_claude/*
+!/dot_claude/CLAUDE.md
+!/dot_claude/private_settings.json
+!/dot_claude/plugins/
+/dot_claude/plugins/*
+!/dot_claude/plugins/executable_claude-hud-wrapper.sh
+!/dot_claude/plugins/claude-hud/
+/dot_claude/plugins/claude-hud/*
+!/dot_claude/plugins/claude-hud/private_config.json

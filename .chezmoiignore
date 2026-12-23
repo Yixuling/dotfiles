@@ -31,34 +31,19 @@ docs
 Library/Rime/my_phrase.txt
 Library/Rime/*.userdb/**
 
-# Home 目录里可能含凭据、私钥或会话内容的目录，各自的原因见 docs/plan.md「Home 目录里不纳入的目录」
-.aspnet/**
-.cargo/**
-.copilot/**
-.docker/**
-.dropbox/**
-.gemini/**
-.gnupg/**
-.grokbot/**
-.junie/**
-.kube/**
-.m2/**
-.nuget/**
-.ollama/**
-.orbstack/**
-.trove/**
-.vscode-shared/**
+# Home 目录下以 . 开头的文件和目录默认都不纳入，很多含凭据、私钥或会话内容；只放行 ! 开头的几项
+.*
+!.config
+!.claude
+!.oh-my-zsh
+!.zprofile
+!.zshrc
 
 # Claude Code 的会话、历史和登录状态，MCP 配置含明文 key；只放行 ! 开头的几项
-.claude.json*
 .claude/**
-!.claude
 !.claude/CLAUDE.md
 !.claude/settings.json
 !.claude/plugins
 !.claude/plugins/claude-hud-wrapper.sh
 !.claude/plugins/claude-hud
 !.claude/plugins/claude-hud/config.json
-
-# Codex 的登录状态、会话和记忆，config.toml 含明文 key
-.codex/**
