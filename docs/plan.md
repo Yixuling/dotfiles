@@ -85,6 +85,11 @@
 - **`mise install` 手动执行**：写在 README 的复原流程里，chezmoi 不会自动运行它。
 - **GitHub 令牌**：`credential_command` 通过 `gh auth token` 获取，因为 gh 把令牌存在系统钥匙串里，mise 读不到。
 
+## 其他 CLI 工具
+
+- **fd**：只有全局忽略规则 `~/.config/fd/ignore`，按普通文件纳入。
+- **micro**：默认编辑器，在 `dot_zprofile` 里设为 `EDITOR`。全部用默认设置，没有要纳入的配置文件。
+
 ## 密钥与提交
 
 - **密钥**：用 chezmoi 模板配合 1Password CLI（`op`）读取，不用 age 或 gpg 加密文件，因为不想再额外管理一把私钥。加第一个密钥模板时，要同步修改复原流程：先装好并登录 `op`，否则 `chezmoi diff` 会因为模板渲染不出来而失败。

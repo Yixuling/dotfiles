@@ -1,0 +1,4 @@
+# fd 的全局忽略规则（gitignore 语法），对所有目录生效，包括不在 git 仓库里的目录
+# Finder 生成的 .DS_Store 在 Ctrl-T（fd --hidden）里是噪音；仓库内已由 ~/.config/git/ignore 忽略，这里补上仓库外
+
+.DS_Store
