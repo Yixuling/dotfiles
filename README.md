@@ -40,7 +40,15 @@
    ~/.local/bin/mise install
    ```
 
-7. 让 Hammerspoon 读取 `~/.config` 下的配置（它默认读 `~/.hammerspoon`）：
+7. 打开 1Password 并登录，在「设置 → 开发者」里打开「与 1Password CLI 集成」，然后验证，能列出账户即可：
+
+   ```sh
+   op account list
+   ```
+
+   macOS 询问是否允许终端访问其他 App 的数据时，点允许。没有这项权限，`op` 读不到 1Password 的设置，会误报 `No accounts configured`。
+
+8. 让 Hammerspoon 读取 `~/.config` 下的配置（它默认读 `~/.hammerspoon`）：
 
    ```sh
    defaults write org.hammerspoon.Hammerspoon MJConfigFile "$HOME/.config/hammerspoon/init.lua"
@@ -48,7 +56,7 @@
 
    然后打开 Hammerspoon，授予辅助功能权限，并勾选登录时启动。
 
-8. 从[官网](https://www.superlogical.com/rex)下载安装 Rex（Homebrew 里没有）。快捷键已随 `init.lua` 部署，其余设置存在 App 里，要在 Settings 中手动设：
+9. 从[官网](https://www.superlogical.com/rex)下载安装 Rex（Homebrew 里没有）。快捷键已随 `init.lua` 部署，其余设置存在 App 里，要在 Settings 中手动设：
 
    | 位置 | 设置 |
    |---|---|
@@ -61,13 +69,13 @@
    | Terminal > Keyboard | Option key 设为只有左 Option 当 Alt |
    | Terminal > Selection | 打开 Copy on selection |
 
-9. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
+10. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
 
-   ```sh
-   git config core.hooksPath .githooks
-   ```
+    ```sh
+    git config core.hooksPath .githooks
+    ```
 
-10. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
+11. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
 
 ## 日常
 

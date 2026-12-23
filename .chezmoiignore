@@ -12,5 +12,8 @@ docs
 # gh 的登录状态，由 gh auth login 生成；钥匙串不可用时，令牌会明文写在里面
 .config/gh/hosts.yml
 
+# op 的设备标识和登录状态，自动生成；用命令行手动添加账户时，账户信息也写在里面
+.config/op/**
+
 # 指向另一个本地仓库的补全链接，补全文件随该仓库维护，暂不同步
 .config/zsh/completions/_trove
