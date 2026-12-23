@@ -8,8 +8,14 @@ if command -v vivid >/dev/null 2>&1 &&
   mkdir -p "${_vivid_cache:h}"
   vivid generate catppuccin-mocha > "$_vivid_cache"
 fi
-[[ -f "$_vivid_cache" ]] && export LS_COLORS="$(<"$_vivid_cache")"
-unset _vivid_cache
+if [[ -f "$_vivid_cache" ]]; then
+  _ls_colors=("${(@s.:.)$(<"$_vivid_cache")}")
+  # 目录色从 vivid 的 blue 换成 lavender（#b4befe），eza、fd 和补全列表都用它
+  # 替换原条目而不是在末尾追加：同一类型有多条时，各程序取第一条还是最后一条不一定相同
+  _ls_colors=("${(@)_ls_colors/#di=*/di=0;38;2;180;190;254}")
+  export LS_COLORS="${(j.:.)_ls_colors}"
+fi
+unset _vivid_cache _ls_colors
 
 export BAT_THEME="Catppuccin Mocha"
 # 手册说默认会读 ~/.config/eza，但 macOS 上实测（0.23.5）不设这个变量就不加载主题
