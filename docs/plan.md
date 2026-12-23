@@ -1,15 +1,6 @@
-# 计划与决策
+# 决策记录
 
-已定决策和理由，以及剩余步骤。标「计划」的是还没实现的部分；每完成一步，就把对应的「计划」改写成现状。已定的事项不要重新讨论，除非实施时发现它行不通。
-
-## 进度
-
-1. ✅ 写入 `CLAUDE.md`、本文件，并加上 pre-commit hook
-2. ✅ 在 `.chezmoi.toml.tmpl` 里加上机器名询问 → 见「多机器」
-3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
-4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
-5. ✅ 纳入 `~/.config/git` → 见「git 配置」
-6. ✅ 逐个讨论 `~/.config` 下的终端和 CLI 工具 → 见各工具的小节和「其他 CLI 工具」；以后新增的工具按 `AGENTS.md`「讨论新工具」处理
+已定的决策和理由。已定的事项不要重新讨论，除非实施时发现它行不通。
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
@@ -37,7 +28,7 @@
   - 更新时会直接运行上游的新代码。我们接受这个风险，出了问题用 `git reflog` 回退。
   - 需要强制刷新时执行 `chezmoi apply -R`。
 - **Brewfile**：源文件是 `private_dot_config/homebrew/Brewfile.tmpl`，部署到 `~/.config/homebrew/Brewfile`，这是 `brew bundle --global` 的默认位置。
-  - 初版用 `brew bundle dump --formula --cask --tap` 生成，之后手动增删。不收 VS Code 扩展，它有自己的管理方式；也不收 Python 命令行工具，它们由 mise 管理。
+  - 初版用 `brew bundle dump --formula --cask --tap` 生成，之后手动增删，按用途分组。不要重新 dump 覆盖，会丢掉分组和注释。不收 VS Code 扩展，它有自己的管理方式；也不收 Python 命令行工具，它们由 mise 管理。
   - 先全部放进公共段，第二台明确不要某个软件时，再移到本机段。
   - 机器上已手动安装的 App 要先接管：退出 App（开着时接管，1Password 崩溃过），再执行 `brew install --cask --adopt <名字>`。终端程序需要有「系统设置 → 隐私与安全性 → App 管理」权限，否则会报 `Operation not permitted`。
 - **安装脚本**：`.chezmoiscripts/run_onchange_after_install-packages.sh.tmpl` 执行 `brew bundle install --no-upgrade`。
@@ -49,7 +40,7 @@
 
 手动安装的：
 
-- **mise**：用官方安装脚本安装到 `~/.local/bin/mise`，不放进 Brewfile。`80-tools.zsh` 生成补全时写死了这个路径。
+- **mise**：用官方安装脚本安装到 `~/.local/bin/mise`，不放进 Brewfile。README 复原流程里的 `mise install` 按这个路径调用。
 
 ## 更新提醒
 
@@ -61,6 +52,14 @@
 - **不用 `run_after_` 脚本记录时间戳**：本地经常 apply 会一直刷新时间戳，导致不提醒；这种脚本还会让 `verify` 一直失败。
 - **新机器**：刚克隆的仓库里没有 `FETCH_HEAD`，这时改看克隆时生成的 `.git/description`，避免刚装好就提示。
 - **局限**：它不联网检查，只按时间提醒。
+
+## zsh 启动缓存
+
+`init.zsh` 里的 `_source_cached` 缓存 starship、zoxide 的初始化代码、vivid 配色，以及 mise 和它所装工具的补全，存在 `~/.cache/zsh/init`，删掉会自动重新生成。
+
+- **按工具的实际路径判断是否过期，不能只比修改时间**：brew 安装的文件保留构建时间，可能早于旧缓存，升级后会一直用旧缓存。路径里含版本号，升级后一定会变。
+- **不缓存 `mise activate`**：它的输出含当前 PATH。它是剩余启动耗时里最大的一项，接受。
+- **brew 安装的工具不生成补全**：它们自带的补全文件已经在 fpath 里。
 
 ## git 配置
 
@@ -105,7 +104,7 @@
 
 - **主题文件和 Ghostty 自带的相同，仍然纳入**：这样 Rex 不依赖 Ghostty。Rex 不会自动读取它，导入时会把内容存进 App 偏好，所以改了文件要在 App 里重新导入。
 - **App 设置手动恢复**：字体、边距、主题等存在 App 偏好里，`init.lua` 目前管不了，要设的项目列在 README。不用 `defaults write` 脚本：键名没有文档，升级后可能失效；主题是二进制数据，仍要手动导入。
-- **⌘O 和 `rp` 列出的项目要一致**：前者在 `init.lua`，后者在 `91-functions.zsh`，改扫描目录或筛选规则时两边一起改。
+- **⌘O 和 `rp` 列出的项目要一致**：前者在 `init.lua`，后者在 `91-rex.zsh`，改扫描目录或筛选规则时两边一起改。
 
 ## 其他 CLI 工具
 

@@ -67,7 +67,7 @@
 # 快照导出的内容和干净环境的启动方式，见脚本开头的说明。
 python3 -I .tools/zsh-snapshot.py > /tmp/before.txt   # 改动前
 python3 -I .tools/zsh-snapshot.py > /tmp/after.txt    # 改动后，再 diff；除了有意改动的项，应该完全一致
-python3 -I .tools/zsh-snapshot.py --time              # 启动耗时，目前约 0.10s
+python3 -I .tools/zsh-snapshot.py --time              # 启动耗时，目前约 0.09s
 
 # 改了补全、fzf 界面或按键绑定：快照看不到交互效果，要实际按一遍，包括按回车后的结果。
 # 每个参数是一步，按完打印画面；zoxide 数据库和历史用副本，其余命令会真的执行，见脚本开头的说明。
