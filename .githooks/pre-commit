@@ -7,6 +7,10 @@
 fail=0
 err() { printf '\033[31mpre-commit: %s\033[0m\n' "$*" >&2; fail=1; }
 
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+
 # 1. 部署目标：Home 目录下的部署目标都应以 . 开头，只有 Library（Rime 配置）例外。
 #    出现 CLAUDE.md 这类名字，说明仓库自己的文件漏写进 .chezmoiignore，会被部署到 ~ 下。
 bad=$(chezmoi managed | grep -v / | grep -v -e '^\.' -e '^Library$')
@@ -17,10 +21,9 @@ $bad"
 #    名单放在 .git/info/denylist，不进仓库，否则名单本身就把这些名字公开了。
 denylist="$(git rev-parse --git-dir)/info/denylist"
 if [ -s "$denylist" ]; then
-  patterns=$(mktemp)
+  patterns="$tmp/patterns"
   grep -v '^#' "$denylist" | grep -v '^[[:space:]]*$' > "$patterns"
   hits=$(git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' | grep -iF -f "$patterns")
-  rm -f "$patterns"
   [ -n "$hits" ] && err "暂存区含有 .git/info/denylist 里的个人标识：
 $hits"
 else
@@ -49,7 +52,6 @@ $(chezmoi status --exclude=scripts,externals 2>&1)"
 # 5. 语法：检查暂存的 shell、zsh、Python、git、Ghostty、TOML、YAML、Lua、JSON 文件，模板先渲染。shellcheck 不支持 zsh，zsh 文件只用 zsh -n 查语法。
 #    .chezmoi.toml.tmpl 用到只在 init 时可用的函数，渲染不了，跳过。
 ghostty=$(command -v ghostty || echo /Applications/Ghostty.app/Contents/MacOS/ghostty)
-tmp=$(mktemp -d)
 git diff --cached --name-only --diff-filter=ACMR > "$tmp/files"
 while IFS= read -r f; do
   case $f in
@@ -119,9 +121,9 @@ json.loads(s)' "$tmp/out" || err "JSON 语法错误：$f"
       if command -v python3 >/dev/null 2>&1; then
         case $kind in
           json) check='json.load(open(sys.argv[1], encoding="utf-8"))' ;;
-          python) check='ast.parse(open(sys.argv[1], encoding="utf-8").read())' ;;
+          python) check='compile(open(sys.argv[1], "rb").read(), sys.argv[1], "exec")' ;;
         esac
-        python3 -I -c "import ast, json, sys; $check" "$tmp/out" || err "$kind 语法错误：$f"
+        python3 -I -c "import json, sys; $check" "$tmp/out" || err "$kind 语法错误：$f"
       else
         printf 'pre-commit: 未安装 python3，跳过 %s\n' "$f" >&2
       fi
@@ -139,7 +141,6 @@ done < "$tmp/files"
 if grep -qE '/(30-history|60-plugins|92-history-tools)\.zsh$|^\.tools/zsh-(history-check|tty)$' "$tmp/files"; then
   .tools/zsh-history-check || err "历史记录检查未通过（见上方输出）"
 fi
-rm -rf "$tmp"
 
 # 6. ~/.gitconfig 会盖过纳入管理的 ~/.config/git/config。这是本机状态，不是提交内容的问题，只提示、不拦截。
 [ -e "$HOME/.gitconfig" ] &&
