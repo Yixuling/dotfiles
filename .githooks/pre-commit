@@ -126,13 +126,21 @@ rm -rf "$tmp"
 [ -e "$HOME/.gitconfig" ] &&
   printf 'pre-commit: 存在 ~/.gitconfig，会覆盖 ~/.config/git/config，请合并后删除\n' >&2
 
-# 7. 两层 ignore 一致：.chezmoiignore 里的 .config 和 Library 条目，在源目录里的各种文件名都要被 .gitignore 拦下。
+# 7. 两层 ignore 一致：.chezmoiignore 里的 .config、Library 条目和 Home 目录下以 . 开头的目录，在源目录里的各种文件名都要被 .gitignore 拦下。
 #    chezmoi 按权限决定加不加 private_ 前缀，所以目录和文件带不带前缀都要试。
 while IFS= read -r p; do
   case $p in
     .config/zsh/completions/_trove) continue ;; # 只是本机链接，不含凭据
     .config/*/*) root=private_dot_config rel=${p#.config/} ;;
     Library/*/*) root=private_Library rel=${p#Library/} ;;
+    .*'/**')
+      dir=${p#.}
+      dir=${dir%'/**'}
+      for d in '' private_; do
+        git check-ignore -q --no-index "${d}dot_$dir/x" || err ".chezmoiignore 排除了 ${p}，但 .gitignore 没有拦下 ${d}dot_$dir/x"
+      done
+      continue
+      ;;
     *) continue ;;
   esac
   case $rel in *'/**') rel=${rel%'/**'}/x ;; esac
