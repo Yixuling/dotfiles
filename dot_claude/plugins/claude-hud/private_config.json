@@ -50,7 +50,6 @@
     "showSessionTokens": false,
     "showCost": true,
     "showPromptCache": true,
-    "promptCacheTtlSeconds": 3600,
     "showEffortLevel": true,
     "showTokenBreakdown": true,
     "showSpeed": false,

@@ -21,8 +21,6 @@ plugins=(
 
 # 低对比度灰
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#6c7086'
-# 只从历史生成建议，保持轻量（即插件默认值）
-ZSH_AUTOSUGGEST_STRATEGY=(history)
 # 输入过长时停止建议，避免粘贴大段文本时卡顿
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=80
 # 不在每次显示提示符时重新绑定 widget；插件固定不变时，重新绑定只有开销
