@@ -1,5 +1,7 @@
 # 登录 shell 的一次性环境设置；交互式 shell 每次启动的设置在 ~/.config/zsh
 
+# ---- 基础环境 ----
+
 # Homebrew 的 PATH、FPATH、MANPATH 等
 [[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 
@@ -10,6 +12,8 @@ export XDG_CONFIG_HOME="$HOME/.config"
 typeset -U path PATH
 path=("$HOME/.local/bin" $path)
 
+# ---- 编辑器 ----
+
 if command -v micro >/dev/null 2>&1; then
   export EDITOR='micro'
 else
@@ -17,8 +21,14 @@ else
 fi
 export VISUAL="$EDITOR"
 
+# ---- 终端 ----
+
 # 禁用 Terminal.app 的 shell 会话保存/恢复；须早于 /etc/zshrc 设置才有效
 export SHELL_SESSIONS_DISABLE=1
+
+# ---- 由其他软件写入 ----
+
+# 下面两段是软件自动加的；保留它们的英文标记，免得软件认不出来又加一遍
 
 # Added by OrbStack: command-line tools and integration
 [[ -r "$HOME/.orbstack/shell/init.zsh" ]] && source "$HOME/.orbstack/shell/init.zsh"

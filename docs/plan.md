@@ -58,6 +58,7 @@
 `init.zsh` 里的 `_source_cached` 缓存 starship、zoxide 的初始化代码、vivid 配色，以及 mise 和它所装工具的补全，存在 `~/.cache/zsh/init`，删掉会自动重新生成。
 
 - **按工具的实际路径判断是否过期，不能只比修改时间**：brew 安装的文件保留构建时间，可能早于旧缓存，升级后会一直用旧缓存。路径里含版本号，升级后一定会变。
+- **每个 shell 的 fpath 要相同**：OMZ 把 fpath 记在补全缓存里，不一致就重建，多花约 0.3 秒。`brew shellenv` 会导出 `FPATH`，所以 `55-completions.zsh` 先去掉继承来的 OMZ 目录。
 - **不缓存 `mise activate`**：它的输出含当前 PATH。它是剩余启动耗时里最大的一项，接受。
 - **brew 安装的工具不生成补全**：它们自带的补全文件已经在 fpath 里。
 

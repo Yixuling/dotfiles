@@ -5,8 +5,9 @@ typeset -U path PATH
 
 export LESS='-R -F -X -i -M --mouse --wheel-lines=3'
 export LESSHISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/less/history"
-[[ -d "${LESSHISTFILE:h}" ]] || mkdir -p "${LESSHISTFILE:h}" # 先判存在，避免每次启动都 fork mkdir（下同）
+# 先判断目录是否存在，省得每次启动都运行一次 mkdir（下同）
+[[ -d "${LESSHISTFILE:h}" ]] || mkdir -p "${LESSHISTFILE:h}"
 
-# OMZ 默认把补全缓存放在主目录（~/.zcompdump-*），这里挪进 XDG 缓存目录
+# OMZ 默认把补全缓存放在 Home 目录（~/.zcompdump-*），这里挪进 XDG 缓存目录
 export ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/oh-my-zsh/zcompdump-${HOST%%.*}-${ZSH_VERSION}"
 [[ -d "${ZSH_COMPDUMP:h}" ]] || mkdir -p "${ZSH_COMPDUMP:h}"

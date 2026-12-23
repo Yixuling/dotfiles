@@ -1,13 +1,12 @@
 # fzf 外观与 Ctrl-T / Ctrl-R 行为；FZF_DEFAULT_OPTS 也被 fzf-tab 复用（见 60-plugins.zsh 的 use-fzf-default-opts）
 
 # 底部浮层 40% 高，输入框在上，圆角边框；配色 Catppuccin Mocha
+# 不加 --ansi：输入不带颜色时只会拖慢搜索；fzf-tab 需要它，会自己加上
 _fzf_opts=(
-  --ansi
   --height=40%
   --layout=reverse
   --border=rounded
   --info=inline-right
-  --scroll-off=3
   '--color=bg+:#313244,bg:#1E1E2E,spinner:#F5E0DC,hl:#F38BA8'
   '--color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC'
   '--color=marker:#B4BEFE,fg+:#CDD6F4,prompt:#CBA6F7,hl+:#F38BA8'

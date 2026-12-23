@@ -71,9 +71,11 @@ delh() {
 
   tmp="${HISTFILE}.tmp.$$"
 
-  {
-    (( ${#kept} > 0 )) && print -r -- "${(@F)kept}"
-  } >| "$tmp" || {
+  # umask 077：新文件会取代历史文件，权限要保持 600，不让其他用户读到
+  (
+    umask 077
+    { (( ${#kept} == 0 )) || print -r -- "${(@F)kept}" } >| "$tmp"
+  ) || {
     rm -f -- "$tmp"
     return 1
   }
