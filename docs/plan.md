@@ -130,6 +130,36 @@
 - **swiftpm**：不纳入 `~/.config/swiftpm`，里面是自动生成的链接，指向 `~/Library` 下的缓存、配置和安全目录。
 - **uv**：`~/.config/uv/uv.toml` 按普通文件纳入，只有一项：禁止自动下载 Python，因为 Python 由 mise 统一管理。uv 本身也由 mise 安装。PyPI 上的命令行工具写进 mise 配置（`pypi:` 后端），不用 `uv tool install`，这样新机器执行 `mise install` 就能装齐；本地项目的可编辑安装不纳入，随各自的项目维护。
 
+## Home 目录里不纳入的目录
+
+这些目录里没有要纳入的配置，丢了可以重新生成或重新登录。软件本身是否保留、怎么安装，不在这里定。
+
+可能含凭据或隐私，`.chezmoiignore` 和 `.gitignore` 都排除了：
+
+- `~/.aspnet`：本机 HTTPS 开发证书，可能含私钥。
+- `~/.cargo`：rustup 和它的命令链接；`cargo login` 会把令牌写进来。
+- `~/.copilot`：Copilot 的会话和日志。
+- `~/.dropbox`：同步数据库，含账户和设备信息。
+- `~/.gemini`：Antigravity 的会话和状态，设置里只有本机项目路径。
+- `~/.grokbot`：Grok Bot 的状态和凭据。
+- `~/.junie`：JetBrains Junie 的会话和日志。
+- `~/.kube`：kubeconfig 会含集群凭据。
+- `~/.m2`：Maven 的依赖缓存；`settings.xml` 可能写私服密码。
+- `~/.nuget`：自动生成的默认源配置；添加私有源时会写入密码。
+- `~/.ollama`：模型、日志和自动生成的 SSH 私钥。
+- `~/.orbstack`：虚拟机状态、命令链接和自动生成的 SSH 私钥。
+- `~/.trove`：微信聊天记录的解密库和密钥。它不能凭空重建，要靠微信的原始数据重新解密。
+- `~/.vscode-shared`：VS Code 的状态数据库，可能存登录信息。
+
+缓存或自动生成的数据：
+
+- `~/.agent-browser`：下载的 Chrome。
+- `~/.bun`、`~/.npm`：包缓存和日志。
+- `~/.mono`：Mono 的注册表状态。
+- `~/.rustup`：Rust 工具链，由 mise 配置里的 `rust` 重新安装。
+- `~/.sonar`、`~/.sonarlint`：IntelliJ 的 SonarLint 插件生成的标识和遥测。
+- `~/.swiftpm`：自动生成的链接，指向 `~/Library` 下的目录。
+
 ## 密钥与提交
 
 - **密钥**：用 chezmoi 模板配合 1Password CLI（`op`）读取，不用 age 或 gpg 加密文件，因为不想再额外管理一把私钥。加第一个密钥模板时，要同步修改复原流程：先装好并登录 `op`，否则 `chezmoi diff` 会因为模板渲染不出来而失败。

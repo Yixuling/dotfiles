@@ -16,3 +16,18 @@ private_dot_config/*NuGet/
 # Rime 的个人短语（含证件号和邮箱）和输入习惯记录；通配符用来匹配 chezmoi 加的 private_ 前缀
 private_Library/*Rime/*my_phrase.txt
 private_Library/*Rime/*.userdb/
+# Home 目录里可能含凭据、私钥或会话内容的目录，原因见 docs/plan.md；通配符用来匹配 chezmoi 加的 private_ 等前缀
+/*dot_aspnet/
+/*dot_cargo/
+/*dot_copilot/
+/*dot_dropbox/
+/*dot_gemini/
+/*dot_grokbot/
+/*dot_junie/
+/*dot_kube/
+/*dot_m2/
+/*dot_nuget/
+/*dot_ollama/
+/*dot_orbstack/
+/*dot_trove/
+/*dot_vscode-shared/

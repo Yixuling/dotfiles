@@ -30,3 +30,19 @@ docs
 # Rime 的个人短语，含证件号和邮箱；*.userdb 是输入习惯记录，含打过的词
 Library/Rime/my_phrase.txt
 Library/Rime/*.userdb/**
+
+# Home 目录里可能含凭据、私钥或会话内容的目录，各自的原因见 docs/plan.md「Home 目录里不纳入的目录」
+.aspnet/**
+.cargo/**
+.copilot/**
+.dropbox/**
+.gemini/**
+.grokbot/**
+.junie/**
+.kube/**
+.m2/**
+.nuget/**
+.ollama/**
+.orbstack/**
+.trove/**
+.vscode-shared/**
