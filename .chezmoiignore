@@ -18,5 +18,8 @@ docs
 # ctx7 命令的登录凭据，明文 API key
 .config/context7/**
 
+# Home Assistant 的长期访问令牌，明文
+.config/ha/**
+
 # 指向另一个本地仓库的补全链接，补全文件随该仓库维护，暂不同步
 .config/zsh/completions/_trove
