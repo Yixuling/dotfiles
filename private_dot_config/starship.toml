@@ -1,4 +1,5 @@
 # Starship 提示符：第一行是目录、git、语言版本和上条命令的结果，第二行是时间和输入符
+# 通过 SSH 登录时，第一行开头多出用户名和机器名
 # 查看全部选项和默认值：starship print-config --default
 
 "$schema" = "https://starship.rs/config-schema.json"
@@ -8,6 +9,8 @@ palette = "catppuccin_mocha"
 command_timeout = 1000
 
 format = """
+$username\
+$hostname\
 $directory\
 $git_branch\
 $git_commit\
@@ -32,6 +35,19 @@ $status\
 $line_break\
 $time\
 $character"""
+
+# ---- 用户名和机器名 ----
+
+# 两项默认只在 SSH 会话里显示（用户名在 root 下也显示），用来分清当前在哪台机器上
+
+[username]
+style_user = "bold yellow"
+style_root = "bold red"
+format = "[$user]($style)[@](fg:subtext0)"
+
+[hostname]
+style = "bold green"
+format = "[$hostname]($style) [in](fg:subtext0) "
 
 # ---- 目录 ----
 

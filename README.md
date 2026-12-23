@@ -71,9 +71,15 @@
    dotnet tool install -g csharp-ls --version 0.16.0
    ```
 
-### 设置 App
+### 设置系统和 App
 
 这些设置不在配置文件里，要手动完成。
+
+1. 用 Touch ID 代替输入 `sudo` 密码。写在 `sudo_local` 里，系统更新后仍然保留：
+
+   ```sh
+   sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
+   ```
 
 1. 打开 1Password 并登录，在「设置 → 开发者」里打开「与 1Password CLI 集成」，然后验证，能列出账户即可：
 

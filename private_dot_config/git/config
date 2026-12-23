@@ -11,6 +11,10 @@
 [init]
 	defaultBranch = main
 
+[checkout]
+	# 按 CPU 核心数并行写文件，一次检出 100 个以上文件时才起作用；默认只用一个进程
+	workers = 0
+
 [commit]
 	# 编辑提交信息时，在下方附上完整 diff
 	verbose = true
@@ -20,6 +24,10 @@
 [branch]
 	# 最近有提交的分支排在前面
 	sort = -committerdate
+
+[tag]
+	# 按版本号排序，v1.10 排在 v1.9 后面
+	sort = version:refname
 
 [fetch]
 	# 远端已删除的分支，同步清掉本地的远程跟踪分支
