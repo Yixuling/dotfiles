@@ -9,14 +9,17 @@ cd "$(dirname "$0")"
 keys=': keep-before\rnoh\r: drop-paused\ryoh\r: keep-after\r'
 keys=$keys': MY_TOKEN=drop-token\r: DB_PASS=drop-pass\r: api_key=drop-lower\r: OPENAI_KEY=drop-key\r'
 keys=$keys': --password=drop-equals\r: --password drop-space\r: "Authorization: Bearer drop-bearer"\r'
+keys=$keys': "x-api-key: drop-header"\r: --api_key drop-underscore\r: db://u:drop-url@h/x\r'
+keys=$keys': sk-ant-drop-prefix\r: sqlcmd -S h -P drop-sqlcmd\r: user-secrets set k drop-dotnet\r'
 keys=$keys': --key=2 keep-key-option\r: tokens passed keep-words\r'
+keys=$keys': http://localhost:4873/@scope/keep-url\r: git@example.com:keep-ssh\r'
 
 # 只取第二步的画面，也就是历史文件的内容；第一步的画面里有命令回显
 # shellcheck disable=SC2016 # $HISTFILE 由被测的 zsh 展开
 saved=$(./zsh-tty "$keys" 'clear; command cat $HISTFILE\r' | awk '/^=== / { n++; next } n == 2')
 
 fail=0
-for name in keep-before keep-after keep-key-option keep-words; do
+for name in keep-before keep-after keep-key-option keep-words keep-url keep-ssh; do
   case $saved in *"$name"*) ;; *) echo "应写入历史，但没有：$name" >&2; fail=1 ;; esac
 done
 for name in $(printf '%s' "$keys" | grep -o 'drop-[a-z]*'); do

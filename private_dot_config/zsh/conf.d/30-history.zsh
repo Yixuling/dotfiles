@@ -33,13 +33,20 @@ setopt HIST_REDUCE_BLANKS
 _history_filter() {
   # 返回 2：只留在内存里，不写入文件
   (( ${_history_paused:-0} )) && return 2
+  setopt localoptions extendedglob # 下面的 ## 表示一个或多个
   case "${(L)1}" in
     # 变量赋值和 --xxx=：FOO_TOKEN=、DB_PASS=、--password=、OPENAI_KEY=
     *(token|secret|password|passwd|pass|pwd|_key|api-key|apikey)=*) return 2 ;;
     # 用空格分隔的参数：--password xxx
-    *--(token|secret|password|api-key)\ *) return 2 ;;
-    # HTTP 认证头
-    *(bearer|authorization:)\ *) return 2 ;;
+    *--(token|secret|password|passwd|api[-_]key)\ *) return 2 ;;
+    # HTTP 认证头：Authorization: xxx、x-api-key: xxx、PRIVATE-TOKEN: xxx
+    *(bearer\ |authorization:|[-_](key|token):)*) return 2 ;;
+    # 网址里的密码：postgres://用户:密码@主机
+    *://[^/[:space:]]##:[^/[:space:]]##@*) return 2 ;;
+    # 常见令牌的固定开头：GitHub、GitLab、Anthropic、OpenAI、Slack
+    *(gh[opsu]_|github_pat_|glpat-|sk-ant-|sk-proj-|xox[bp]-)*) return 2 ;;
+    # 密码参数没有明显特征的命令，单独列出
+    *sqlcmd\ *-p*|*user-secrets\ set\ *) return 2 ;;
   esac
   return 0
 }

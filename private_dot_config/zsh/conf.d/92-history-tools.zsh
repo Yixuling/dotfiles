@@ -1,5 +1,23 @@
 # 历史记录工具：delh 交互删除，noh / yoh 暂停和恢复记录；历史的容量、去重等设置在 30-history.zsh
 
+# 把 HISTFILE 读进调用方的 entries 数组，每个元素是一条命令；只供 delh 使用
+_delh_read() {
+  local line buf=''
+  entries=()
+
+  # 物理行 → 逻辑条目：多行命令在历史文件中以行尾 \ 续行存储，
+  # 按物理行删除会把多行条目拦腰截断，先折叠再操作
+  for line in "${(@f)$(<"$HISTFILE")}"; do
+    [[ -n "$line$buf" ]] || continue # 空文件也会读出一个空行；多行命令中间的空行要保留
+    if [[ -n "$buf" ]]; then buf+=$'\n'"$line"; else buf="$line"; fi
+    [[ "$line" == *\\ ]] && continue
+    entries+=("$buf")
+    buf=''
+  done
+  [[ -n "$buf" ]] && entries+=("$buf")
+  return 0
+}
+
 # 使用 fzf 删除已经写入 HISTFILE 的历史记录
 delh() {
   [[ -n "$HISTFILE" && -r "$HISTFILE" ]] || {
@@ -15,21 +33,10 @@ delh() {
   # 不先 fc -W：INC_APPEND_HISTORY_TIME 已把本会话命令逐条追加进 HISTFILE，
   # 而 fc -W 会用内存历史整体覆盖文件，丢掉其他会话在本会话启动后追加的条目
 
-  local -a raw entries selected indexes kept
-  local i line entry tmp reply buf
+  local -a entries selected indexes targets kept
+  local i entry tmp reply
 
-  raw=("${(@f)$(<"$HISTFILE")}")
-
-  # 物理行 → 逻辑条目：多行命令在历史文件中以行尾 \ 续行存储，
-  # 按物理行删除会把多行条目拦腰截断，先折叠再操作
-  buf=''
-  for line in "${raw[@]}"; do
-    if [[ -n "$buf" ]]; then buf+=$'\n'"$line"; else buf="$line"; fi
-    [[ "$line" == *\\ ]] && continue
-    entries+=("$buf")
-    buf=''
-  done
-  [[ -n "$buf" ]] && entries+=("$buf")
+  _delh_read
 
   (( ${#entries} > 0 )) || {
     echo "History is empty." >&2
@@ -64,10 +71,11 @@ delh() {
   read "reply?Confirm delete? [y/N] "
   [[ "$reply" == [Yy] ]] || return 1
 
-  for (( i = 1; i <= ${#entries}; i++ )); do
-    (( ${indexes[(Ie)$i]} )) && continue
-    kept+=("${entries[i]}")
-  done
+  # 选择和确认期间，其他会话可能又写入了历史，所以重新读一遍，按内容（含时间戳）删除；
+  # 直接写回开头读到的内容会丢掉这些新记录
+  for i in "${indexes[@]}"; do targets+=("${entries[i]}"); done
+  _delh_read
+  kept=("${(@)entries:|targets}")
 
   tmp="${HISTFILE}.tmp.$$"
 
