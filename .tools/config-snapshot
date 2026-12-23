@@ -1,10 +1,15 @@
 #!/bin/sh
 # 导出工具实际生效的配置，整理配置前后各导一次再 diff，确认只有有意的改动。
-# 用法：.tools/config-snapshot <git|ghostty|mise|starship>
+# 用法：.tools/config-snapshot <gh|git|ghostty|mise|starship>
 # 不输出主题色板：行数多，starship 的色板顺序还不固定。改色板时要另外核对。
 # zsh 用 .tools/zsh-snapshot.py。
 set -eu
 case ${1:-} in
+  gh)
+    gh config list
+    # config list 不含别名
+    gh alias list
+    ;;
   git)
     # 只按键名稳定排序：同一个键的多个值（如 credential.helper）顺序有意义，要保留
     out=$(git config --global --includes --list)
@@ -30,7 +35,7 @@ case ${1:-} in
     printf '%s\n' "$out" | awk '/^\[/ { skip = /^\[palettes[.\]]/ } !skip'
     ;;
   *)
-    echo "用法: $0 <git|ghostty|mise|starship>" >&2
+    echo "用法: $0 <gh|git|ghostty|mise|starship>" >&2
     exit 2
     ;;
 esac

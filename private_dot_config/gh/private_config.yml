@@ -1,0 +1,10 @@
+# 其余设置保持默认，见 gh config list；登录状态在 hosts.yml，不纳入管理
+
+version: 1
+
+# 不发送使用数据
+telemetry: disabled
+
+aliases:
+    # gh 自带的别名；有了本文件就要写明，否则会消失
+    co: pr checkout
