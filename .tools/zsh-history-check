@@ -1,0 +1,25 @@
+#!/bin/sh
+# 检查哪些命令会写进 zsh 历史文件：noh 暂停期间的、含密钥的不写，普通命令照常写。通过时返回 0。
+# 改了 30-history.zsh、60-plugins.zsh、92-history-tools.zsh 后运行，pre-commit 也会自动运行；约 5 秒。
+# 用 zsh-tty 启动 Home 目录里的实际配置，历史写到它的临时文件。测试命令都以 : 开头，不做任何事。
+set -eu
+cd "$(dirname "$0")"
+
+# 名字以 keep 开头的应写入，drop 开头的不应写入；\r 是回车
+keys=': keep-before\rnoh\r: drop-paused\ryoh\r: keep-after\r'
+keys=$keys': MY_TOKEN=drop-token\r: DB_PASS=drop-pass\r: api_key=drop-lower\r: OPENAI_KEY=drop-key\r'
+keys=$keys': --password=drop-equals\r: --password drop-space\r: "Authorization: Bearer drop-bearer"\r'
+keys=$keys': --key=2 keep-key-option\r: tokens passed keep-words\r'
+
+# 只取第二步的画面，也就是历史文件的内容；第一步的画面里有命令回显
+# shellcheck disable=SC2016 # $HISTFILE 由被测的 zsh 展开
+saved=$(./zsh-tty "$keys" 'clear; command cat $HISTFILE\r' | awk '/^=== / { n++; next } n == 2')
+
+fail=0
+for name in keep-before keep-after keep-key-option keep-words; do
+  case $saved in *"$name"*) ;; *) echo "应写入历史，但没有：$name" >&2; fail=1 ;; esac
+done
+for name in $(printf '%s' "$keys" | grep -o 'drop-[a-z]*'); do
+  case $saved in *"$name"*) echo "不应写入历史，却写入了：$name" >&2; fail=1 ;; esac
+done
+exit $fail

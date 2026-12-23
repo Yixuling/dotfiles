@@ -52,7 +52,7 @@ git diff --cached --name-only --diff-filter=ACMR > "$tmp/files"
 while IFS= read -r f; do
   case $f in
     *.zsh | *.zsh.tmpl | dot_zshrc* | dot_zprofile*) kind="zsh" ;;
-    *.sh | *.sh.tmpl | .githooks/* | .tools/chezmoi-sandbox | .tools/config-coverage | .tools/config-snapshot) kind="sh" ;;
+    *.sh | *.sh.tmpl | .githooks/* | .tools/chezmoi-sandbox | .tools/config-coverage | .tools/config-snapshot | .tools/zsh-history-check) kind="sh" ;;
     private_dot_config/git/config | *.gitconfig) kind="git" ;;
     private_dot_config/ghostty/*) kind="ghostty" ;;
     .chezmoi.toml.tmpl) continue ;;
@@ -120,6 +120,10 @@ json.loads(s)' "$tmp/out" || err "JSON 语法错误：$f"
       ;;
   esac
 done < "$tmp/files"
+#    历史相关的文件再实测一遍哪些命令会写入，语法检查看不出密钥泄漏。测的是 Home 目录里的配置，和源目录是否一致由第 4 项保证。
+if grep -qE '/(30-history|60-plugins|92-history-tools)\.zsh$|^\.tools/zsh-(history-check|tty)$' "$tmp/files"; then
+  .tools/zsh-history-check || err "历史记录检查未通过（见上方输出）"
+fi
 rm -rf "$tmp"
 
 # 6. ~/.gitconfig 会盖过纳入管理的 ~/.config/git/config。这是本机状态，不是提交内容的问题，只提示、不拦截。

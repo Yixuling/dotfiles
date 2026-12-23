@@ -128,12 +128,12 @@
 其余都不纳入：
 
 - **`~/.claude` 里的其他内容**：会话和历史可能含任何粘贴过的内容，所以两层 ignore 都排除整个目录，只放行上面四个文件。新增要纳入的文件时，两边都要加放行规则。
-- **`~/.claude.json`**：MCP 配置含明文 key，又会被频繁改写，两层 ignore 都排除了它。
+- **`~/.claude.json`**：MCP 配置含明文 key，又会被频繁改写。
 - **`RTK.md`、Rex 的技能**：由 `rtk init -g` 和 `rex skill setup` 生成，见 README。
 
 ## Codex 配置
 
-用官方方式手动安装，不放进 Brewfile。不纳入 `~/.codex`，`.chezmoiignore` 和 `.gitignore` 都排除了它：
+用官方方式手动安装，不放进 Brewfile。不纳入 `~/.codex`：
 
 - **`config.toml`**：含 Context7 的明文 key 和用户名路径，桌面 App 也会往里写运行时配置。用模板去掉 key 的话，App 每次改写都要手动合并，不值得。要手动恢复的设置列在 README。
 - **`AGENTS.md`、`RTK.md`、`hooks.json`**：由 `rtk init -g --codex` 和 `rex skill setup` 生成。

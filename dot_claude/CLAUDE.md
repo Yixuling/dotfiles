@@ -1,6 +1,8 @@
 ## 背景与环境
-- Bash 工具的 shell 是 zsh：数组下标从 1 开始；含 `*`、以 `=` 开头的参数加引号；glob 限定符（如 `*(N/)`）不可用，按类型列文件用 `find`；`path`、`status` 等是特殊变量，不作变量名。shell 脚本里变量后紧跟中文写 `${var}`
+- Bash 工具的 shell 是 zsh：数组下标从 1 开始；含 `*`、以 `=` 开头的参数加引号；glob 没有匹配时整条命令不执行，路径可能不存在时用 `find`；glob 限定符（如 `*(N/)`）不可用，按类型列文件用 `find`；`path`、`status` 等是特殊变量，不作变量名。shell 脚本里变量后紧跟中文写 `${var}`
 - `grep` 是 macOS 自带的 BSD grep：有界重复 `{m,n}` 上限 255，不支持 `-P`；复杂正则用 `rg` 或 Python
+- `sudo` 可以在 Bash 工具里直接运行，会弹出 Touch ID 由我验证；运行前先说明要做什么
+- 磁盘不区分大小写：`todesk` 和 `ToDesk` 是同一个名字，移动到同一目录前先查重名
 - 删除文件用 `trash`（macOS 自带，可从废纸篓恢复）
 - `tavily_search` 先用 `max_results: 5`、`search_depth: "basic"`，结果不够再加
 - 判断某技能是否存在，查项目的 `.claude/skills/`、`~/.claude/skills/` 和插件目录 `~/.claude/plugins/cache/*/*/*/skills/`；可用技能列表只含模型可调用的技能
