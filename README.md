@@ -40,13 +40,21 @@
    ~/.local/bin/mise install
    ```
 
-7. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
+7. 让 Hammerspoon 读取 `~/.config` 下的配置（它默认读 `~/.hammerspoon`）：
+
+   ```sh
+   defaults write org.hammerspoon.Hammerspoon MJConfigFile "$HOME/.config/hammerspoon/init.lua"
+   ```
+
+   然后打开 Hammerspoon，授予辅助功能权限，并勾选登录时启动。
+
+8. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
 
    ```sh
    git config core.hooksPath .githooks
    ```
 
-8. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
+9. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
 
 ## 日常
 
