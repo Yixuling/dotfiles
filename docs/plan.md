@@ -32,7 +32,7 @@
   - 先全部放进公共段，第二台明确不要某个软件时，再移到本机段。
   - 机器上已手动安装的 App 要先接管：退出 App（开着时接管，1Password 崩溃过），再执行 `brew install --cask --adopt <名字>`。终端程序需要有「系统设置 → 隐私与安全性 → App 管理」权限，否则会报 `Operation not permitted`。
 - **安装脚本**：`.chezmoiscripts/run_onchange_after_install-packages.sh.tmpl` 执行 `brew bundle install --no-upgrade`。
-  - 放在 `.chezmoiscripts/` 里：放在根目录时，pre-commit hook 会把它当成误部署到家目录的文件而拦下。
+  - 放在 `.chezmoiscripts/` 里：放在根目录时，pre-commit hook 会把它当成误部署到 Home 目录的文件而拦下。
   - 用 `after`：先部署好配置文件，某个软件装失败也不影响。失败后下次 apply 会重试。
   - 只补装缺的；不升级，升级由手动 `brew upgrade` 负责；不卸载，不执行 `cleanup`，免得误删临时装的软件。
   - 脚本里嵌入了渲染后 Brewfile 的 `sha256sum`，否则 Brewfile 变了也不会触发重新执行。

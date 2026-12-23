@@ -8,7 +8,7 @@
 
 ## 结构
 
-- **源文件名和家目录的对应**：源文件名按 chezmoi 规则映射到家目录：`dot_` 对应 `.`，`private_` 表示权限 600/700，`.tmpl` 表示模板，`symlink_` 表示符号链接。
+- **源文件名和 Home 目录的对应**：源文件名按 chezmoi 规则映射到 Home 目录：`dot_` 对应 `.`，`private_` 表示权限 600/700，`.tmpl` 表示模板，`symlink_` 表示符号链接。
 - **不会部署的文件**：以 `.` 开头的源文件和目录（`.chezmoi*` 除外）不会部署，比如 `.tools/`、`.githooks/`。
 - **其余仓库自身的文件**：`AGENTS.md`、`docs/` 这类不以 `.` 开头的文件，必须写进 `.chezmoiignore`，否则会被部署到 `~` 下。
 - **zsh 加载顺序**：入口是 `dot_zshrc`，它加载 `private_dot_config/zsh/init.zsh`，后者再按文件名编号顺序加载 `conf.d/*.zsh`。哪个文件必须排在 OMZ 加载（`60-plugins.zsh`）之前或之后，写在各文件的头注释里，改动之前先读。
@@ -17,16 +17,16 @@
 
 | 类型 | 做法 |
 |---|---|
-| 已纳入的普通文件 | 直接改家目录里的实际文件，看过 `chezmoi diff` 后再按路径 `chezmoi re-add <文件>`；不带路径的 `re-add` 会把所有改动一起收进来 |
+| 已纳入的普通文件 | 直接改 Home 目录里的实际文件，看过 `chezmoi diff` 后再按路径 `chezmoi re-add <文件>`；不带路径的 `re-add` 会把所有改动一起收进来 |
 | 模板（`.tmpl`） | 改源目录里的模板，然后 `chezmoi diff`、`chezmoi apply`。`re-add` 不会覆盖模板 |
 | 新文件 | 审核内容，按「整理新纳入的配置」整理后 `chezmoi add` |
-| 新模板（`.tmpl`） | 先看家目录里有没有同名文件，有就对比并备份，再在源目录写模板并 `chezmoi apply` |
-| 符号链接 | 先确认链接目标在其他机器上也存在，再 `chezmoi add --template-symlinks`。这个参数只把指向家目录或源目录内部的绝对路径改写成模板变量 |
+| 新模板（`.tmpl`） | 先看 Home 目录里有没有同名文件，有就对比并备份，再在源目录写模板并 `chezmoi apply` |
+| 符号链接 | 先确认链接目标在其他机器上也存在，再 `chezmoi add --template-symlinks`。这个参数只把指向 Home 目录或源目录内部的绝对路径改写成模板变量 |
 | 安装器自动写入的内容 | 先判断要不要保留，不要顺手收进来，见「已知干扰」 |
 | 工具自动生成的文件、登录状态、本地数据库 | 不纳入，在 `docs/plan.md` 记一行原因；可能含凭据的，再同时写进 `.chezmoiignore` 和 `.gitignore` |
 | 移除工具 | 备份配置；`rg --hidden -n -i -M 200 -g '!**/raycast/extensions/**' <工具> . ~/.config` 找全仓库和 `~/.config` 里的引用（含注释；`-M` 不打印超长行，压缩过的文件一行就有几百 KB）；再用 `rg -l -i -g package.json <工具> ~/.config/raycast/extensions` 查有没有 Raycast 扩展依赖它；删 Brewfile 条目并 apply；确认它没在运行后 `brew uninstall`；`trash` 配置和状态目录。另一台要手动卸载，chezmoi 不会卸载软件 |
 
-**讨论新工具**：`.tools/config-coverage` 列出 `~/.config` 下和家目录里以 `.` 开头、还没有结论的条目，每个按下面的流程处理。
+**讨论新工具**：`.tools/config-coverage` 列出 `~/.config` 下和 Home 目录里以 `.` 开头、还没有结论的条目，每个按下面的流程处理。
 
 1. 查使用证据：shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置和 Raycast 扩展的引用、App 使用情况。
 2. 用 `mattpocock-skills:grilling` 技能拷问我，至少定下四件事：软件保留还是移除；怎么安装；哪些配置文件纳入（先查它在 `~/.config` 之外还有哪些文件，如 `~/Library`）；不在配置文件里的设置和附属包（App 偏好、插件、全局工具）怎么恢复。
@@ -75,7 +75,7 @@ python3 -I .tools/zsh-snapshot.py --time              # 启动耗时，目前约
 # 每个参数是一步，按完打印画面；zoxide 数据库和历史用副本，其余命令会真的执行，见脚本开头的说明。
 .tools/zsh-tty 'zi dotfiles\r' '\r' 'pwd\r'
 
-# 在隔离目录里试验 chezmoi 的行为，不碰真实的源目录、家目录和本机配置
+# 在隔离目录里试验 chezmoi 的行为，不碰真实的源目录、Home 目录和本机配置
 .tools/chezmoi-sandbox /tmp/cz <chezmoi 参数...>
 ```
 

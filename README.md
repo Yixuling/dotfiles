@@ -132,7 +132,7 @@
 - **检查 brew 软件是否装齐**：`brew bundle check --global --no-upgrade --verbose`。
 - **新增 mise 工具**：`mise use -g <工具>`，再执行 `chezmoi re-add ~/.config/mise/config.toml`，提交推送。另一台执行 `chezmoi update` 后，再执行 `mise install` 装上。
 - **升级 mise 工具**：`mise upgrade`，在配置写明的版本范围内升级。版本不写进仓库，两台各自升级。
-- **修改配置**：直接改家目录里的文件，看过 `chezmoi diff` 后执行 `chezmoi re-add <文件>`，再提交推送。模板（`.tmpl`）要改源目录里的，再执行 `chezmoi apply`。
+- **修改配置**：直接改 Home 目录里的文件，看过 `chezmoi diff` 后执行 `chezmoi re-add <文件>`，再提交推送。模板（`.tmpl`）要改源目录里的，再执行 `chezmoi apply`。
 
 > [!WARNING]
 > 这是公开仓库，推送后的内容会永久留在 git 历史里。hook 会拦下密钥和名单里的个人标识，其余内容要在提交前自己看一遍。
@@ -158,7 +158,7 @@
 
 ## 仓库结构
 
-源文件名按 chezmoi 的规则对应到家目录，比如 `private_dot_config/` 对应 `~/.config/`，`private_Library/` 对应 `~/Library/`。
+源文件名按 chezmoi 的规则对应到 Home 目录，比如 `private_dot_config/` 对应 `~/.config/`，`private_Library/` 对应 `~/Library/`。
 
 ```text
 .

@@ -7,10 +7,10 @@
 fail=0
 err() { printf '\033[31mpre-commit: %s\033[0m\n' "$*" >&2; fail=1; }
 
-# 1. 部署目标：家目录下的部署目标都应以 . 开头，只有 Library（Rime 配置）例外。
+# 1. 部署目标：Home 目录下的部署目标都应以 . 开头，只有 Library（Rime 配置）例外。
 #    出现 CLAUDE.md 这类名字，说明仓库自己的文件漏写进 .chezmoiignore，会被部署到 ~ 下。
 bad=$(chezmoi managed | grep -v / | grep -v -e '^\.' -e '^Library$')
-[ -n "$bad" ] && err "以下文件会部署到家目录，仓库自身文件请加进 .chezmoiignore，run_ 脚本请移到 .chezmoiscripts/（写进 .chezmoiignore 会让脚本不再执行）：
+[ -n "$bad" ] && err "以下文件会部署到 Home 目录，仓库自身文件请加进 .chezmoiignore，run_ 脚本请移到 .chezmoiscripts/（写进 .chezmoiignore 会让脚本不再执行）：
 $bad"
 
 # 2. 个人标识：在暂存区新增的行里查找本机名单中的字符串（每行一个，忽略大小写，# 开头为注释）。
@@ -40,9 +40,9 @@ else
   printf 'pre-commit: 未安装 gitleaks，跳过密钥扫描（brew install gitleaks）\n' >&2
 fi
 
-# 4. 一致性：源目录与家目录一致（脚本和 externals 每次 apply 都会执行，不参与比较）。
+# 4. 一致性：源目录与 Home 目录一致（脚本和 externals 每次 apply 都会执行，不参与比较）。
 chezmoi verify --exclude=scripts,externals >/dev/null 2>&1 ||
-  err "chezmoi verify 未通过：源目录与家目录不一致，先运行 chezmoi diff --exclude=scripts,externals 查看"
+  err "chezmoi verify 未通过：源目录与 Home 目录不一致，先运行 chezmoi diff --exclude=scripts,externals 查看"
 
 # 5. 语法：检查暂存的 shell、zsh、git、Ghostty、TOML、YAML、Lua 文件和 Zed 设置，模板先渲染。shellcheck 不支持 zsh，zsh 文件只用 zsh -n 查语法。
 #    .chezmoi.toml.tmpl 用到只在 init 时可用的函数，渲染不了，跳过。
