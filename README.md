@@ -200,6 +200,7 @@
 | `z <关键词>`、`zi` | 按使用频率跳转目录；`zi` 打开选择界面，按 Ctrl-D 删除记录 |
 | `rp [项目]` | 切到项目的 Rex 会话，没有就新建；不带参数时从列表里选 |
 | `dev`、`proj`、`notes` `[子目录]` | 进入 `~/Developer`、`~/Projects`、`~/Notes` 或其子目录，不存在就创建 |
+| `cs [参数]` | 进入 `~/Projects/_scratch` 并启动 Claude Code，参数原样传给 `claude` |
 | `els`、`ell`、`ela`、`etree` | 用 eza 列目录：简洁、详细、含隐藏文件、树形 |
 | `delh` | 选择并删除历史记录 |
 | `noh`、`yoh` | 暂停、恢复当前会话的历史记录，暂停期间的命令不会写入历史文件 |
