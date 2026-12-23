@@ -1,7 +1,7 @@
 #!/bin/sh
 # 公开仓库的提交前检查。启用：git config core.hooksPath .githooks
 # 只拦截能机械判断的问题；某段配置算不算隐私，仍需人工看暂存区差异。
-# 依赖：chezmoi；gitleaks、shellcheck、Ghostty、带 tomllib 的 python3（≥3.11）可选，没有时跳过对应检查。
+# 依赖：chezmoi；gitleaks、shellcheck、Ghostty、yq、带 tomllib 的 python3（≥3.11）可选，没有时跳过对应检查。
 # 确认是误报时，可用 git commit --no-verify 跳过。
 
 fail=0
@@ -40,7 +40,7 @@ fi
 chezmoi verify --exclude=scripts,externals >/dev/null 2>&1 ||
   err "chezmoi verify 未通过：源目录与家目录不一致，先运行 chezmoi diff --exclude=scripts,externals 查看"
 
-# 5. 语法：检查暂存的 shell、zsh、git、Ghostty 和 TOML 文件，模板先渲染。shellcheck 不支持 zsh，zsh 文件只用 zsh -n 查语法。
+# 5. 语法：检查暂存的 shell、zsh、git、Ghostty、TOML 和 YAML 文件，模板先渲染。shellcheck 不支持 zsh，zsh 文件只用 zsh -n 查语法。
 #    .chezmoi.toml.tmpl 用到只在 init 时可用的函数，渲染不了，跳过。
 ghostty=$(command -v ghostty || echo /Applications/Ghostty.app/Contents/MacOS/ghostty)
 tmp=$(mktemp -d)
@@ -53,6 +53,7 @@ while IFS= read -r f; do
     private_dot_config/ghostty/*) kind="ghostty" ;;
     .chezmoi.toml.tmpl) continue ;;
     *.toml | *.toml.tmpl) kind="toml" ;;
+    *.yml | *.yaml | *.yml.tmpl | *.yaml.tmpl) kind="yaml" ;;
     *) continue ;;
   esac
   git show ":$f" > "$tmp/src"
@@ -75,6 +76,13 @@ while IFS= read -r f; do
         python3 -I -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$tmp/out" || err "TOML 语法错误：$f"
       else
         printf 'pre-commit: python3 没有 tomllib，跳过 %s\n' "$f" >&2
+      fi
+      ;;
+    yaml)
+      if command -v yq >/dev/null 2>&1; then
+        yq '.' "$tmp/out" >/dev/null || err "YAML 语法错误：$f"
+      else
+        printf 'pre-commit: 未安装 yq，跳过 %s（brew install yq）\n' "$f" >&2
       fi
       ;;
     sh)
