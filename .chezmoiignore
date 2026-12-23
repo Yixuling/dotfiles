@@ -35,6 +35,7 @@ Library/Rime/*.userdb/**
 .*
 !.config
 !.claude
+!.codex
 !.oh-my-zsh
 !.zprofile
 !.zshrc
@@ -47,3 +48,7 @@ Library/Rime/*.userdb/**
 !.claude/plugins/claude-hud-wrapper.sh
 !.claude/plugins/claude-hud
 !.claude/plugins/claude-hud/config.json
+
+# Codex 只纳入全局指令，排除凭据、会话和本机配置
+.codex/**
+!.codex/AGENTS.md

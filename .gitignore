@@ -40,6 +40,11 @@ private_Library/*Rime/*.userdb/
 !/dot_zshrc
 !/private_dot_config/
 !/dot_claude/
+!/dot_codex/
+
+# Codex 只放行全局指令模板
+/dot_codex/*
+!/dot_codex/private_AGENTS.md.tmpl
 
 # ---- Claude Code ----
 
