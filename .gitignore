@@ -11,3 +11,5 @@ private_dot_config/*context7/
 # Home Assistant 的长期访问令牌，明文；不用通配符，免得匹配到其他以 ha 结尾的目录
 private_dot_config/ha/
 private_dot_config/private_ha/
+# NuGet 自动生成的配置，添加私有源后会含账号密码；通配符用来匹配 chezmoi 加的 private_ 前缀
+private_dot_config/*NuGet/

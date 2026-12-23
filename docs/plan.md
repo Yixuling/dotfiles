@@ -9,7 +9,7 @@
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. ✅ 纳入 `~/.config/git` → 见「git 配置」
-6. 逐个讨论终端和 CLI 工具（`~/.config` 下还没讨论的有 jgit、NuGet、swiftpm）：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），再用 `mattpocock-skills:grilling` 技能拷问我，每个工具单独一场，至少定下下面四件事；我确认理解一致后才动手，改完从这份清单里删掉。漏列的用 `.tools/config-coverage` 查。
+6. ✅ 逐个讨论 `~/.config` 下的终端和 CLI 工具。以后用 `.tools/config-coverage` 查漏，有新条目时按同样的流程处理：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），再用 `mattpocock-skills:grilling` 技能拷问我，至少定下下面四件事；我确认理解一致后才动手。
    - 软件保留还是移除
    - 怎么安装
    - 哪些配置文件纳入
@@ -117,10 +117,13 @@
 - **fd**：只有全局忽略规则 `~/.config/fd/ignore`，按普通文件纳入。
 - **fish**：不使用，也不安装，shell 只用 zsh。`~/.config/fish` 里只有 OrbStack、Grok 等工具自动写入的补全，不纳入；重新出现也不用管。
 - **ha**：不纳入 `~/.config/ha`，里面只有 Home Assistant 的明文访问令牌，供另一个本地项目的脚本使用。`.chezmoiignore` 和 `.gitignore` 都排除了它。
+- **jgit**：不纳入 `~/.config/jgit`，里面是自动生成的磁盘时间戳精度，只对本机有效。
 - **micro**：默认编辑器，在 `dot_zprofile` 里设为 `EDITOR`。全部用默认设置，没有要纳入的配置文件。
 - **mole**：不纳入 `~/.config/mole`，里面都是它自动生成的文件，每台机器各自生成。`purge_paths` 里不要有 `~/Library/CloudStorage`：`mo purge` 会清理云盘里的构建产物，删除会同步到其他设备。
+- **NuGet**：不纳入 `~/.config/NuGet`，里面是自动生成的默认配置。以后添加私有源时，账号密码会写进去，所以 `.chezmoiignore` 和 `.gitignore` 都排除了它。
 - **op**：和 1Password App 都由 Brewfile 安装，保留它是为了 Raycast 的 1Password 扩展和以后的密钥模板。登录用 App 集成，不用 `op account add`，这样用 Touch ID 解锁，不用另外维护一份登录；集成开关在新机器上手动打开，见 README。不纳入 `~/.config/op`，里面是自动生成的设备标识和登录状态，`.chezmoiignore` 和 `.gitignore` 都排除了它。
 - **raycast**：由 Brewfile 安装。`~/.config/raycast` 里只有自动生成的扩展构建产物和缓存，不纳入；App 设置不迁移，每台机器各自设置。
+- **swiftpm**：不纳入 `~/.config/swiftpm`，里面是自动生成的链接，指向 `~/Library` 下的缓存、配置和安全目录。
 - **uv**：`~/.config/uv/uv.toml` 按普通文件纳入，只有一项：禁止自动下载 Python，因为 Python 由 mise 统一管理。uv 本身也由 mise 安装。PyPI 上的命令行工具写进 mise 配置（`pypi:` 后端），不用 `uv tool install`，这样新机器执行 `mise install` 就能装齐；本地项目的可编辑安装不纳入，随各自的项目维护。
 
 ## 密钥与提交

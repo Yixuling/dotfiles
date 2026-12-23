@@ -21,5 +21,8 @@ docs
 # Home Assistant 的长期访问令牌，明文
 .config/ha/**
 
+# NuGet 自动生成的配置；添加私有源时，账号密码会写在里面
+.config/NuGet/**
+
 # 指向另一个本地仓库的补全链接，补全文件随该仓库维护，暂不同步
 .config/zsh/completions/_trove
