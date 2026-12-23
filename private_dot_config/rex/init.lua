@@ -1,3 +1,7 @@
+-- Rex 配置：快捷键和「打开项目」。改完执行 rex config reload；字体、主题等在 App 设置里，不归这里管
+
+-- ---- 窗口、标签页与分屏 ----
+
 -- 重命名当前 tab（沿用 Ghostty 的 cmd+shift+r）
 rex.bind("shift+cmd+r", "client.tab.rename")
 
@@ -7,8 +11,11 @@ rex.bind("cmd+enter", "client.window.fullscreen.toggle")
 -- 自动分屏改到 Cmd+\（原默认键 Cmd+Enter 已让给全屏）
 rex.bind("cmd+\\", "pane.split.auto")
 
--- ⌘O 打开项目：从 ~/Projects、~/Developer 选一个目录，切到同名会话，没有就在该目录新建（与 shell 里的 rp 同一套规则）
-local project_roots = { os.getenv("HOME") .. "/Projects", os.getenv("HOME") .. "/Developer" }
+-- ---- ⌘O 打开项目 ----
+
+-- 从 ~/Projects、~/Developer 选一个目录，切到同名会话，没有就在该目录新建（与 shell 里的 rp 同一套规则）
+local home = os.getenv("HOME")
+local project_roots = { home .. "/Projects", home .. "/Developer" }
 
 rex.action{
   name = "open_project",
@@ -43,7 +50,7 @@ rex.action{
       items[#items + 1] = {
         id = d,
         title = name(d),
-        subtitle = d:gsub("^" .. os.getenv("HOME"), "~"),
+        subtitle = d:gsub("^" .. home, "~"),
         detail = open[name(d)] and "已打开" or nil,
         icon = "folder",
       }

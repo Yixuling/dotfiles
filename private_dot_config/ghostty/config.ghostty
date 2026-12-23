@@ -34,8 +34,8 @@ focus-follows-mouse = true
 # 只把左 Option 当 Alt 用，右 Option 保留 macOS 的特殊字符输入
 macos-option-as-alt = left
 
-# precision 是触控板（默认 1），discrete 是鼠标滚轮（默认 3）
-mouse-scroll-multiplier = precision:3,discrete:3
+# 触控板滚动加速到 3 倍；鼠标滚轮（discrete）保持默认
+mouse-scroll-multiplier = precision:3
 mouse-hide-while-typing = true
 
 # 选中即复制到系统剪贴板
