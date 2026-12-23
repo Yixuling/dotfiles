@@ -65,6 +65,12 @@
    ~/.local/bin/mise install
    ```
 
+1. 开一个新终端，安装 C# 语言服务器，Claude Code 的 C# 插件要用：
+
+   ```sh
+   dotnet tool install -g csharp-ls --version 0.16.0
+   ```
+
 ### 设置 App
 
 这些设置不在配置文件里，要手动完成。
@@ -109,6 +115,13 @@
 
    以后更新方案和词库，也是执行 `rime-ice`。
 
+1. 打开 VS Code，登录并打开「设置同步」，设置和扩展会自动恢复。再执行命令面板里的「首选项: 配置运行时参数」，在打开的 `argv.json` 里设置中文界面、关闭崩溃上报：
+
+   ```json
+   "locale": "zh-cn",
+   "enable-crash-reporter": false
+   ```
+
 1. 装好 Claude Code 后，生成 rtk 的说明文件，接入 Rex，并安装状态栏用的 claude-hud 插件（状态栏脚本直接运行它，不用启用）：
 
    ```sh
@@ -120,6 +133,30 @@
    ```
 
    执行后看一遍 `chezmoi diff`：这些命令可能改写已部署的 `~/.claude/settings.json`。
+
+1. 装好 Codex 后，生成 rtk 的说明文件，接入 Rex，并安装插件：
+
+   ```sh
+   rtk init -g --codex --auto-patch
+   rex skill setup --session-naming
+   codex plugin marketplace add tw93/Waza
+   codex plugin marketplace add tw93/kami
+   codex plugin marketplace add mattpocock/skills
+   codex plugin marketplace add kepano/obsidian-skills
+   codex plugin add waza@waza
+   codex plugin add kami@kami
+   codex plugin add mattpocock-skills@mattpocock
+   codex plugin add obsidian@obsidian-skills
+   ```
+
+   再在 `~/.codex/config.toml` 里设置模型和状态栏，`model` 按当时的最新型号填：
+
+   ```toml
+   model_reasoning_effort = "medium"
+
+   [tui]
+   status_line = ["model-with-reasoning", "current-dir", "context-used", "five-hour-limit", "weekly-limit"]
+   ```
 
 1. 装好 Claude Code 和 Codex 后，给它们接入 Context7（查库文档的 MCP 服务），按提示登录，接入方式选 MCP：
 

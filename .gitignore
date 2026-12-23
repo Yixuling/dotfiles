@@ -20,8 +20,10 @@ private_Library/*Rime/*.userdb/
 /*dot_aspnet/
 /*dot_cargo/
 /*dot_copilot/
+/*dot_docker/
 /*dot_dropbox/
 /*dot_gemini/
+/*dot_gnupg/
 /*dot_grokbot/
 /*dot_junie/
 /*dot_kube/
@@ -42,3 +44,5 @@ private_Library/*Rime/*.userdb/
 !/*dot_claude/plugins/claude-hud/
 /*dot_claude/plugins/claude-hud/*
 !/*dot_claude/plugins/claude-hud/private_config.json
+# Codex 的登录状态、会话和记忆，config.toml 含明文 key；通配符用来匹配 chezmoi 加的 private_ 前缀
+/*dot_codex/

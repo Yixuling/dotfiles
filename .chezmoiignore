@@ -35,8 +35,10 @@ Library/Rime/*.userdb/**
 .aspnet/**
 .cargo/**
 .copilot/**
+.docker/**
 .dropbox/**
 .gemini/**
+.gnupg/**
 .grokbot/**
 .junie/**
 .kube/**
@@ -57,3 +59,6 @@ Library/Rime/*.userdb/**
 !.claude/plugins/claude-hud-wrapper.sh
 !.claude/plugins/claude-hud
 !.claude/plugins/claude-hud/config.json
+
+# Codex 的登录状态、会话和记忆，config.toml 含明文 key
+.codex/**

@@ -2,7 +2,7 @@
 
 已定的决策和理由。已定的事项不要重新讨论，除非实施时发现它行不通。
 
-暂不纳入：`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
+暂不纳入：`~/.agents`（多个编码代理共用的技能，大多能用各自的工具重装；其中 `create-readme` 改过内容，重装会丢掉修改，要在机器之间手动复制）、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
 ## 多机器
 
@@ -129,6 +129,14 @@
 - **`~/.claude.json`**：MCP 配置含明文 key，又会被频繁改写，两层 ignore 都排除了它。
 - **`RTK.md`、Rex 的技能**：由 `rtk init -g` 和 `rex skill setup` 生成，见 README。
 
+## Codex 配置
+
+用官方方式手动安装，不放进 Brewfile。不纳入 `~/.codex`，`.chezmoiignore` 和 `.gitignore` 都排除了它：
+
+- **`config.toml`**：含 Context7 的明文 key 和用户名路径，桌面 App 也会往里写运行时配置。用模板去掉 key 的话，App 每次改写都要手动合并，不值得。要手动恢复的设置列在 README。
+- **`AGENTS.md`、`RTK.md`、`hooks.json`**：由 `rtk init -g --codex` 和 `rex skill setup` 生成。
+- **其余**：登录状态、会话、记忆和数据库。
+
 ## 其他 CLI 工具
 
 - **context7**：以远程 MCP 服务的方式接入 Claude Code 和 Codex。`ctx7` 命令只在接入时用一次，用 `npx` 临时运行，不固定安装。不纳入 `~/.config/context7`，里面是明文 API key，`.chezmoiignore` 和 `.gitignore` 都排除了它。两份 MCP 配置也含 key，每台机器各自运行 `ctx7 setup` 生成，不用 `op` 模板：`~/.claude.json` 会被 Claude Code 频繁改写，不适合由 chezmoi 管理。
@@ -153,8 +161,10 @@
 - `~/.aspnet`：本机 HTTPS 开发证书，可能含私钥。
 - `~/.cargo`：rustup 和它的命令链接；`cargo login` 会把令牌写进来。
 - `~/.copilot`：Copilot 的会话和日志。
+- `~/.docker`：OrbStack 生成的上下文和命令链接；钥匙串不可用时，`docker login` 会把凭据写进 `config.json`。
 - `~/.dropbox`：同步数据库，含账户和设备信息。
 - `~/.gemini`：Antigravity 的会话和状态，设置里只有本机项目路径。
+- `~/.gnupg`：GnuPG 只是 poppler 等软件的依赖，没有在用；这里默认会存私钥。
 - `~/.grokbot`：Grok Bot 的状态和凭据。
 - `~/.junie`：JetBrains Junie 的会话和日志。
 - `~/.kube`：kubeconfig 会含集群凭据。
@@ -169,10 +179,12 @@
 
 - `~/.agent-browser`：下载的 Chrome。
 - `~/.bun`、`~/.npm`：包缓存和日志。
+- `~/.dotnet`：.NET SDK 的状态文件和全局工具。全局工具只有 `csharp-ls`，安装命令见 README，版本固定为和 mise 里的 .NET 8 配套使用的那个。
 - `~/.mono`：Mono 的注册表状态。
 - `~/.rustup`：Rust 工具链，由 mise 配置里的 `rust` 重新安装。
 - `~/.sonar`、`~/.sonarlint`：IntelliJ 的 SonarLint 插件生成的标识和遥测。
 - `~/.swiftpm`：自动生成的链接，指向 `~/Library` 下的目录。
+- `~/.vscode`：主要是扩展。VS Code 的设置和扩展用它自带的「设置同步」，不由 chezmoi 管理：`settings.json` 里有数据库服务器地址和账户名。`argv.json` 不参与同步，要改的两项见 README。
 
 ## 密钥与提交
 
