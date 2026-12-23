@@ -23,9 +23,10 @@ case ${1:-} in
     ;;
   hammerspoon)
     # 从运行中的 Hammerspoon 读取，改完配置要先重载
+    # stdin 不是终端时 hs 会一直等输入，所以接 /dev/null
     hs -c 'print("configdir", hs.configdir)
       print("animationDuration", hs.window.animationDuration)
-      for _, k in ipairs(hs.hotkey.getHotkeys()) do print("hotkey", k.msg) end'
+      for _, k in ipairs(hs.hotkey.getHotkeys()) do print("hotkey", k.msg) end' </dev/null
     ;;
   mise)
     # -C /：避开当前目录的项目配置。各段都排序，调整书写顺序不算变化
