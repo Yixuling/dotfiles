@@ -23,6 +23,7 @@
 | 新模板（`.tmpl`） | 先看家目录里有没有同名文件，有就对比并备份，再在源目录写模板并 `chezmoi apply` |
 | 符号链接 | 先确认链接目标在其他机器上也存在，再 `chezmoi add --template-symlinks`。这个参数只把指向家目录或源目录内部的绝对路径改写成模板变量 |
 | 安装器自动写入的内容 | 先判断要不要保留，不要顺手收进来，见「已知干扰」 |
+| 移除工具 | 备份配置；`rg -i <工具>` 找全仓库和 `~/.config` 里的引用（含注释）；删 Brewfile 条目并 apply；确认它没在运行后 `brew uninstall`；`trash` 配置和状态目录。另一台要手动卸载，chezmoi 不会卸载软件 |
 
 **整理新纳入的配置**：
 
@@ -45,7 +46,7 @@
 推上去的内容和提交元数据会永久留在 git 历史里，所以敏感内容一律不进源目录。
 
 - **ignore 文件**：`.chezmoiignore` 只管「不部署」，`.gitignore` 才管「不提交」。
-- **pre-commit hook**：检查什么、怎么处理，见 `.githooks/pre-commit` 的注释。需要手动做的：
+- **pre-commit 和 pre-push hook**：检查什么、怎么处理，见 `.githooks/` 下各文件的注释。需要手动做的：
   - 每次克隆后执行 `git config core.hooksPath .githooks`，并创建本机名单 `.git/info/denylist`，每行写一个个人标识：`/Users/<用户名>`、私有仓库名。
   - 确认是 gitleaks 误报时，在该行加 `gitleaks:allow` 注释；其他误报用 `--no-verify` 跳过。
 - **提交前检查**：hook 拦不住需要判断的内容，所以仍要看一遍暂存区的全部差异，包括链接目标、Brewfile 里的 tap 地址、工具配置里的服务器地址和账户名。chezmoi 的 secret 警告要逐条核对。

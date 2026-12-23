@@ -1,0 +1,54 @@
+#!/bin/sh
+# 公开仓库的推送前检查。启用方式同 pre-commit。
+# pre-commit 可能被 --no-verify 跳过或没启用，也不检查提交信息；推送后很难收回，所以在这里再扫一遍待推送的提交。
+# 依赖：gitleaks 可选，没有时跳过密钥扫描。确认是误报时，可用 git push --no-verify 跳过。
+# 参数 $1 是远端名；标准输入每行为：本地引用 本地提交 远端引用 远端提交。
+
+fail=0
+err() { printf '\033[31mpre-push: %s\033[0m\n' "$*" >&2; fail=1; }
+
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+denylist=$(git rev-parse --git-path info/denylist)
+grep -v '^#' "$denylist" 2>/dev/null | grep -v '^[[:space:]]*$' > "$tmp/patterns"
+[ -s "$tmp/patterns" ] || err "缺少 .git/info/denylist（个人标识名单）或名单为空，见 AGENTS.md「公开仓库」"
+
+while read -r ref sha _ remote_sha; do
+  # 本地提交全为 0 表示删除远端分支，没有内容要推
+  case $sha in *[!0]*) ;; *) continue ;; esac
+
+  # 远端提交在本地找不到（新分支全为 0，或还没 fetch）时，改为排除该远端已知的所有提交
+  if git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    exclude=$remote_sha
+  else
+    exclude="--remotes=$1"
+  fi
+
+  # -m：合并提交也展开差异；保留 +++ 行，这样文件名也会检查
+  if ! git log -m -p -U0 --no-color --no-ext-diff --format= "$sha" --not "$exclude" > "$tmp/diff" ||
+    ! git log --format='%h %B' "$sha" --not "$exclude" > "$tmp/messages"; then
+    err "读取待推送的提交失败：$ref"
+    continue
+  fi
+
+  # 1. 个人标识：新增的行、文件名和提交信息
+  if [ -s "$tmp/patterns" ]; then
+    hits=$({ grep '^+' "$tmp/diff"; cat "$tmp/messages"; } | grep -iF -f "$tmp/patterns")
+    [ -n "$hits" ] && err "$ref 待推送的提交含有 .git/info/denylist 里的个人标识：
+$hits"
+  fi
+
+  # 2. 密钥：gitleaks git 只扫差异，提交信息另外从标准输入扫
+  if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks git --redact --verbose --no-banner --log-level=warn --log-opts="$sha --not $exclude" . </dev/null >&2 ||
+      err "$ref 的差异里有疑似密钥（见上方输出）"
+    gitleaks stdin --redact --verbose --no-banner --log-level=warn < "$tmp/messages" >&2 ||
+      err "$ref 的提交信息里有疑似密钥（见上方输出）"
+  else
+    printf 'pre-push: 未安装 gitleaks，跳过密钥扫描（brew install gitleaks）\n' >&2
+  fi
+done
+
+[ "$fail" -eq 0 ] || printf 'pre-push: 已拦下推送。只再加一个修正提交没有用，要改写含问题的提交\n' >&2
+exit "$fail"
