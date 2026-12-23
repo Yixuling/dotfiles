@@ -1,6 +1,6 @@
 #!/bin/sh
 # 导出工具实际生效的配置，整理配置前后各导一次再 diff，确认只有有意的改动。
-# 用法：.tools/config-snapshot <git|ghostty|starship>
+# 用法：.tools/config-snapshot <git|ghostty|mise|starship>
 # 不输出主题色板：行数多，starship 的色板顺序还不固定。改色板时要另外核对。
 # zsh 用 .tools/zsh-snapshot.py。
 set -eu
@@ -16,12 +16,21 @@ case ${1:-} in
     out=$("$bin" +show-config)
     printf '%s\n' "$out" | grep -v '^palette = '
     ;;
+  mise)
+    # -C /：避开当前目录的项目配置。各段都排序，调整书写顺序不算变化
+    # ls 给出解析后的版本；config get 补上 ls 不显示的工具选项（如 postinstall），行首加表名区分
+    mise -C / ls --global
+    out=$(mise -C / config get --global tools)
+    printf '%s\n' "$out" | awk '/^\[/ { table = $0 " "; next } NF { print table $0 }' | LC_ALL=C sort
+    out=$(mise -C / settings ls)
+    printf '%s\n' "$out" | LC_ALL=C sort
+    ;;
   starship)
     out=$(starship print-config)
     printf '%s\n' "$out" | awk '/^\[/ { skip = /^\[palettes[.\]]/ } !skip'
     ;;
   *)
-    echo "用法: $0 <git|ghostty|starship>" >&2
+    echo "用法: $0 <git|ghostty|mise|starship>" >&2
     exit 2
     ;;
 esac

@@ -1,0 +1,38 @@
+# mise 全局配置：项目没有自己的版本配置时，用这里的版本
+# 版本有意浮动，不加 lockfile；需要固定版本的项目写在各自的 mise.toml 里
+
+[tools]
+# JavaScript
+node = "lts"
+bun = "latest"
+pnpm = "latest"
+
+# Python
+uv = "latest"
+# postinstall：每装一个 Python 版本都自动装上这两个包，Waza 的 read 技能靠它们提取网页正文
+python = { version = "3.14", postinstall = "python -m pip install readability-lxml html2text" }
+
+# Java
+java = "temurin-21"
+maven = "latest"
+
+# 其他语言
+dotnet = "8"
+lua = "latest"
+ruby = "latest"
+rust = "latest"
+
+# 命令行工具
+"npm:agent-browser" = "latest"
+"npm:defuddle" = "latest"
+"npm:ui-ux-pro-max-cli" = "latest"
+# mise 的命令补全依赖它，见 zsh/conf.d/80-tools.zsh
+usage = "latest"
+
+[settings]
+# 识别仓库里的 .nvmrc / .node-version，mise 默认对所有工具关闭
+idiomatic_version_file_enable_tools = ["node"]
+
+[settings.github]
+# 访问 GitHub 用的令牌。gh 把令牌存在系统钥匙串里，mise 读不到，要通过 gh 取
+credential_command = "gh auth token"

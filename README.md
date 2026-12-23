@@ -34,13 +34,19 @@
 
    `apply` 会克隆 Oh My Zsh 和插件，再按 Brewfile 安装缺少的软件。有的软件安装时要输入管理员密码。中途失败时，处理后重新执行 `chezmoi apply`。
 
-6. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
+6. 安装 mise 管理的语言运行时和工具：
+
+   ```sh
+   ~/.local/bin/mise install
+   ```
+
+7. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
 
    ```sh
    git config core.hooksPath .githooks
    ```
 
-7. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
+8. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
 
 ## 日常
 
@@ -48,3 +54,5 @@
 - **新增 brew 软件**：在源目录的 `private_dot_config/homebrew/Brewfile.tmpl` 里加一行，执行 `chezmoi apply` 安装，再提交推送。另一台执行 `chezmoi update` 就会装上。只执行 `brew install` 不会同步。
 - **升级 brew 软件**：`brew upgrade`。chezmoi 只安装缺少的，不升级，也不卸载。
 - **检查 brew 软件是否装齐**：`brew bundle check --global --no-upgrade --verbose`。
+- **新增 mise 工具**：`mise use -g <工具>`，再执行 `chezmoi re-add ~/.config/mise/config.toml`，提交推送。另一台执行 `chezmoi update` 后，再执行 `mise install` 装上。
+- **升级 mise 工具**：`mise upgrade`，在配置写明的版本范围内升级。版本不写进仓库，两台各自升级。

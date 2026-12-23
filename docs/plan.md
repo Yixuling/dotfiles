@@ -9,7 +9,7 @@
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. ✅ 纳入 `~/.config/git` → 见「git 配置」
-6. 逐个讨论并纳入终端和 CLI 工具的配置（mise、lazygit、eza、zed、hammerspoon、gh 等），讨论完一个纳入一个，并从这份清单里删掉。纳入 mise 配置时，在 README 的复原流程里补上 `mise install`
+6. 逐个讨论并纳入终端和 CLI 工具的配置（lazygit、eza、zed、hammerspoon、gh 等），讨论完一个纳入一个，并从这份清单里删掉
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
@@ -69,6 +69,14 @@
 - **凭据 helper**：写成 `!gh auth git-credential`，用 PATH 里的 `gh`，不写死 Homebrew 路径。
   - 局限：不加载 shell 环境的 GUI 程序和 launchd 任务找不到 `gh`，经 HTTPS 访问需要登录的 GitHub 仓库会失败。
 - **不要有 `~/.gitconfig`**：它存在时，`git config --global` 会写进它，而不是纳入管理的 `~/.config/git/config`，它的设置还会覆盖后者。
+
+## mise 配置
+
+`~/.config/mise/config.toml` 按普通文件纳入，不用模板，`mise use -g` 改动后可以直接 `re-add`。
+
+- **版本浮动，不加 lockfile**：全局版本只供日常使用，两台差几个小版本没有影响；加了 lockfile，每次升级都要多提交一个文件。需要固定版本的项目写在各自的 `mise.toml` 里。
+- **`mise install` 手动执行**：写在 README 的复原流程里，chezmoi 不会自动运行它。
+- **GitHub 令牌**：`credential_command` 通过 `gh auth token` 获取，因为 gh 把令牌存在系统钥匙串里，mise 读不到。
 
 ## 密钥与提交
 
