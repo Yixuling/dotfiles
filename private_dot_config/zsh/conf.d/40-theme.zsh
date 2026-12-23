@@ -12,6 +12,7 @@ fi
 unset _vivid_cache
 
 export BAT_THEME="Catppuccin Mocha"
+# 手册说默认会读 ~/.config/eza，但 macOS 上实测（0.23.5）不设这个变量就不加载主题
 export EZA_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/eza"
 
 [[ -r "$ZSH_CONFIG_DIR/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh" ]] &&
