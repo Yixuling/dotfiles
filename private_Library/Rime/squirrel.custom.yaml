@@ -1,0 +1,92 @@
+# 鼠须管外观：Catppuccin 配色（浅色 Latte、深色 Mocha，随系统外观切换）+ 毛玻璃，配色与终端、Starship、fzf 一致
+# 颜色写 0xBBGGRR（蓝绿红，不是 RGB），带透明度写 0xAABBGGRR；行尾注释是 Catppuccin 色名和 RGB
+
+patch:
+  keyboard_layout: default
+  # 亮暗只跟随系统外观，不看当前应用；想始终用深色，把 color_scheme 也改成 catppuccin_mocha
+  style/color_scheme: catppuccin_latte
+  style/color_scheme_dark: catppuccin_mocha
+
+  # 开始输入时默认英文的应用（要打中文按 Shift），键是 bundle ID，查法：osascript -e 'id of app "应用名"'
+  # 只在输入会话新建时设置一次（应用启动后第一次输入，或重启输入法后），之后用 Shift 切换的状态会保留
+  app_options:
+    com.apple.Spotlight:      # Spotlight
+      ascii_mode: true
+    com.raycast.macos:        # Raycast
+      ascii_mode: true
+    com.microsoft.VSCode:     # VS Code
+      ascii_mode: true
+    com.apple.Terminal:       # Terminal.app
+      ascii_mode: true
+    com.mitchellh.ghostty:    # Ghostty
+      ascii_mode: true
+    com.superlogical.rex:     # Rex
+      ascii_mode: true
+    com.coteditor.CotEditor:  # CotEditor
+      ascii_mode: true
+    dev.zed.Zed:              # Zed
+      ascii_mode: true
+    com.apple.dt.Xcode:       # Xcode
+      ascii_mode: true
+
+  # 共用设置都写在 style 里；皮肤里同名的键优先级更高，所以皮肤只放颜色
+  # 候选用中等字重，玻璃背景上细字容易发虚；font_face 是列表，靠前的优先（英文数字 Helvetica Neue，汉字苹方）
+  # Apple Color Emoji 必须排在苹方前面，否则苹方自带的 🈶 🉐 等字形会让这些 emoji 变黑白
+  # 字体名：PingFang SC、PingFangSC-Medium 有效；PingFangSC 找不到，会静默退回 Helvetica
+  style/font_face: "HelveticaNeue-Medium, Apple Color Emoji, PingFangSC-Medium"
+  style/label_font_face: "PingFang SC"
+  style/label_font_point: 13  # 序号、注释比候选（上游默认 16）小，主次才分明
+  style/comment_font_face: "PingFang SC"
+  style/comment_font_point: 13
+
+  style/candidate_list_layout: linear  # stacked 竖排
+  # 拼音内嵌在应用文本里，用上游默认的 inline_preedit: true；改成 false 时显示在候选框顶部一行（颜色见皮肤的 text_color）
+  # 毛玻璃要看得见，back_color 必须带透明度；别用 alpha，它会连文字一起变透明
+  # 改回实色：translucency 设 false，并去掉皮肤里 back_color、border_color 最前面的两位透明度
+  style/translucency: true
+  # 细空格（U+2005）放在注释前而不是末尾：选中行左右留白才对称，有注释时也与候选隔开
+  style/candidate_format: "[label]\U00002005[candidate]\U00002005[comment]"
+
+  # 窗口内边距 = border + corner_radius；外框线宽取 border_height、border_width 中较小的
+  style/border_height: 1
+  style/border_width: 1
+  style/corner_radius: 10
+  style/hilited_corner_radius: 6
+  style/surrounding_extra_expansion: 0
+  style/base_offset: 0
+  style/alpha: 1
+  style/spacing: 10  # 拼音行与候选行的间距，仅 inline_preedit: false 时起作用
+
+  # 90% 不透明：深色文字遇到暗背景透出时对比度会下降，所以比 Mocha 实；最差背景下对比度：候选 5.26:1，序号和注释 4.12:1
+  preset_color_schemes/catppuccin_latte:
+    name: "Catppuccin Latte"
+    author: "Catppuccin Latte palette"
+    color_space: srgb
+    back_color: 0xE6EFE9E6                  # mantle #e6e9ef
+    border_color: 0xE6CCC0BC                # surface1 #bcc0cc
+    candidate_text_color: 0x694F4C          # text #4c4f69
+    label_color: 0x775F5C                   # subtext1 #5c5f77
+    comment_text_color: 0x775F5C            # subtext1 #5c5f77
+    hilited_candidate_back_color: 0xEF3988  # mauve #8839ef
+    hilited_candidate_text_color: 0xF5F1EF  # base #eff1f5
+    hilited_candidate_label_color: 0xF5F1EF # base #eff1f5
+    hilited_comment_text_color: 0xE8E0DC    # crust #dce0e8
+    text_color: 0x856F6C                    # subtext0 #6c6f85
+    hilited_text_color: 0x694F4C            # text #4c4f69
+
+  # 80% 不透明：最差背景（白底）下对比度：候选 4.63:1，序号和注释 3.01:1，再低就不够了
+  preset_color_schemes/catppuccin_mocha:
+    name: "Catppuccin Mocha"
+    author: "Catppuccin Mocha palette"
+    color_space: srgb
+    back_color: 0xCC443231                  # surface0 #313244
+    border_color: 0xCC705B58                # surface2 #585b70
+    candidate_text_color: 0xF4D6CD          # text #cdd6f4
+    label_color: 0xC8ADA6                   # subtext0 #a6adc8
+    comment_text_color: 0xC8ADA6            # subtext0 #a6adc8
+    hilited_candidate_back_color: 0xF7A6CB  # mauve #cba6f7
+    hilited_candidate_text_color: 0x2E1E1E  # base #1e1e2e
+    hilited_candidate_label_color: 0x2E1E1E # base #1e1e2e
+    hilited_comment_text_color: 0x443231    # surface0 #313244
+    text_color: 0xC8ADA6                    # subtext0 #a6adc8
+    hilited_text_color: 0xF4D6CD            # text #cdd6f4

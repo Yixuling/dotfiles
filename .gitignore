@@ -13,3 +13,6 @@ private_dot_config/ha/
 private_dot_config/private_ha/
 # NuGet 自动生成的配置，添加私有源后会含账号密码；通配符用来匹配 chezmoi 加的 private_ 前缀
 private_dot_config/*NuGet/
+# Rime 的个人短语（含证件号和邮箱）和输入习惯记录；通配符用来匹配 chezmoi 加的 private_ 前缀
+private_Library/*Rime/*my_phrase.txt
+private_Library/*Rime/*.userdb/

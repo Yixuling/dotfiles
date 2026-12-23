@@ -7,9 +7,9 @@
 fail=0
 err() { printf '\033[31mpre-commit: %s\033[0m\n' "$*" >&2; fail=1; }
 
-# 1. 部署目标：家目录下的部署目标都应以 . 开头。
+# 1. 部署目标：家目录下的部署目标都应以 . 开头，只有 Library（Rime 配置）例外。
 #    出现 CLAUDE.md 这类名字，说明仓库自己的文件漏写进 .chezmoiignore，会被部署到 ~ 下。
-bad=$(chezmoi managed | grep -v / | grep -v '^\.')
+bad=$(chezmoi managed | grep -v / | grep -v -e '^\.' -e '^Library$')
 [ -n "$bad" ] && err "以下文件会部署到家目录，仓库自身文件请加进 .chezmoiignore，run_ 脚本请移到 .chezmoiscripts/（写进 .chezmoiignore 会让脚本不再执行）：
 $bad"
 
@@ -122,19 +122,19 @@ rm -rf "$tmp"
 [ -e "$HOME/.gitconfig" ] &&
   printf 'pre-commit: 存在 ~/.gitconfig，会覆盖 ~/.config/git/config，请合并后删除\n' >&2
 
-# 7. 两层 ignore 一致：.chezmoiignore 里的 .config 条目，在源目录里的各种文件名都要被 .gitignore 拦下。
+# 7. 两层 ignore 一致：.chezmoiignore 里的 .config 和 Library 条目，在源目录里的各种文件名都要被 .gitignore 拦下。
 #    chezmoi 按权限决定加不加 private_ 前缀，所以目录和文件带不带前缀都要试。
 while IFS= read -r p; do
   case $p in
     .config/zsh/completions/_trove) continue ;; # 只是本机链接，不含凭据
-    .config/*/*) ;;
+    .config/*/*) root=private_dot_config rel=${p#.config/} ;;
+    Library/*/*) root=private_Library rel=${p#Library/} ;;
     *) continue ;;
   esac
-  rel=${p#.config/}
   case $rel in *'/**') rel=${rel%'/**'}/x ;; esac
   for d in '' private_; do
     for f in '' private_; do
-      src="private_dot_config/$d${rel%/*}/$f${rel##*/}"
+      src="$root/$d${rel%/*}/$f${rel##*/}"
       git check-ignore -q --no-index "$src" || err ".chezmoiignore 排除了 ${p}，但 .gitignore 没有拦下 $src"
     done
   done

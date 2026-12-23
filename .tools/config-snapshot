@@ -1,6 +1,6 @@
 #!/bin/sh
 # 导出工具实际生效的配置，整理配置前后各导一次再 diff，确认只有有意的改动。
-# 用法：.tools/config-snapshot <gh|git|ghostty|hammerspoon|mise|rex|starship>
+# 用法：.tools/config-snapshot <gh|git|ghostty|hammerspoon|mise|rex|rime|starship>
 # 不输出主题色板：行数多，starship 的色板顺序还不固定。改色板时要另外核对。
 # zsh 用 .tools/zsh-snapshot.py。
 set -eu
@@ -43,12 +43,19 @@ case ${1:-} in
     out=$(rex keymap)
     printf '%s\n' "$out" | sed -e '/^config: /d' -e '/^instance: /d' -e '/^hash: /d' -e 's/init\.lua:[0-9]*/init.lua/'
     ;;
+  rime)
+    # 读部署后合并好的结果，改完配置要先重新部署鼠须管；__build_info 是时间戳，去掉
+    for f in default squirrel rime_ice.schema; do
+      echo "## $f"
+      yq 'del(.__build_info) | sort_keys(..)' "$HOME/Library/Rime/build/$f.yaml"
+    done
+    ;;
   starship)
     out=$(starship print-config)
     printf '%s\n' "$out" | awk '/^\[/ { skip = /^\[palettes[.\]]/ } !skip'
     ;;
   *)
-    echo "用法: $0 <gh|git|ghostty|hammerspoon|mise|rex|starship>" >&2
+    echo "用法: $0 <gh|git|ghostty|hammerspoon|mise|rex|rime|starship>" >&2
     exit 2
     ;;
 esac

@@ -26,3 +26,7 @@ docs
 
 # 指向另一个本地仓库的补全链接，补全文件随该仓库维护，暂不同步
 .config/zsh/completions/_trove
+
+# Rime 的个人短语，含证件号和邮箱；*.userdb 是输入习惯记录，含打过的词
+Library/Rime/my_phrase.txt
+Library/Rime/*.userdb/**

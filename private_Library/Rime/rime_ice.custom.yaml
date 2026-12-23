@@ -1,0 +1,23 @@
+patch:
+  # 上游是 [ 中, Ａ ]（全角 Ａ）；switches 是列表，@0 是第一项 ascii_mode
+  "switches/@0/states": [ 中, 英 ]
+
+  # 拼音显示 ü：只影响输入框里的显示和 Shift+Enter 上屏的文字，输入码不变
+  # 整个列表被替换，所以上游的其余规则要照抄
+  "translator/preedit_format":
+    - xform/([jqxy])v/$1u/             # ju qu xu yu
+    - xform/([nl])v/$1ü/               # nü lü
+    - xform/([nl])ue/$1üe/             # nüe lüe
+    - xform/(?<=[A-Z])\s(?=[A-Z])//    # 去掉大写字母之间的空格
+
+  # 压低短英文单词（如 dent 会抢到第 1 位）：all 是脚本内置约 500 个词加 words，上游是 custom（只降 words 里的）
+  # 只把排第 1 的英文词挪到第 2，排在后面的不动
+  "reduce_english_filter/mode": all
+  "reduce_english_filter/words": []
+
+  # 清空：上游的 d、m、hm 三条里，m、hm 只是为了压住上游 custom_phrase.txt 里的 呒 呣 噷
+  # 要加：编码和字词之间必须是 Tab（写成 "d\t的"）；编码按 preedit_format 转换后的写，nü lü 要写 ü
+  "pin_cand_filter": []
+
+  # 不用上游的 custom_phrase.txt（作者的个人示例，full 配方更新会覆盖它）
+  "custom_phrase/user_dict": my_phrase

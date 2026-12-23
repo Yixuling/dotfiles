@@ -1,0 +1,11 @@
+patch:
+  # 只用全拼；上游还列了 t9 和各种双拼方案，要用时加回列表
+  schema_list:
+    - schema: rime_ice
+
+  menu/page_size: 7  # 上游默认 5
+
+  # 方案选单热键：上游还有 F4、Ctrl+`，让给别的应用（如 VS Code 的终端面板）
+  # 鼠须管会抢先处理 Ctrl+Shift+`，VS Code 的「新建终端」同键，会失效；要用就换成别的键（如 Alt+grave）
+  switcher/hotkeys:
+    - Control+Shift+grave

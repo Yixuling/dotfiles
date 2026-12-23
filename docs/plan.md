@@ -106,6 +106,15 @@
 - **App 设置手动恢复**：字体、边距、主题等存在 App 偏好里，`init.lua` 目前管不了，要设的项目列在 README。不用 `defaults write` 脚本：键名没有文档，升级后可能失效；主题是二进制数据，仍要手动导入。
 - **⌘O 和 `rp` 列出的项目要一致**：前者在 `init.lua`，后者在 `91-rex.zsh`，改扫描目录或筛选规则时两边一起改。
 
+## Rime 配置
+
+输入法用鼠须管加雾凇拼音。只纳入 `~/Library/Rime` 下的 `default`、`rime_ice`、`squirrel` 三个 `.custom.yaml`，按普通文件，不用模板。改完要重新部署鼠须管才生效。
+
+- **方案和词库不纳入**：由 plum 下载到同一目录，用 `rime-ice` 更新，它不会改动 `.custom.yaml`。plum 手动克隆，见 README；它只在更新词库时用到，不放进 `.chezmoiexternal.toml`。
+- **不纳入 `my_phrase.txt`**：里面有证件号和邮箱，在机器之间手动复制。缺少它时只是没有这些短语。
+- **不纳入 `*.userdb`、`installation.yaml`、`user.yaml`、`build/`**：分别是输入习惯记录、本机安装信息、状态和编译结果，都是自动生成的。
+- **`.chezmoiignore` 和 `.gitignore` 都排除了 `my_phrase.txt` 和 `*.userdb`**：本机名单和 gitleaks 不一定认得出里面的内容。
+
 ## 其他 CLI 工具
 
 - **context7**：以远程 MCP 服务的方式接入 Claude Code 和 Codex。`ctx7` 命令只在接入时用一次，用 `npx` 临时运行，不固定安装。不纳入 `~/.config/context7`，里面是明文 API key，`.chezmoiignore` 和 `.gitignore` 都排除了它。两份 MCP 配置也含 key，每台机器各自运行 `ctx7 setup` 生成，不用 `op` 模板：`~/.claude.json` 会被 Claude Code 频繁改写，不适合由 chezmoi 管理。
