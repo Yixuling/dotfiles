@@ -18,6 +18,17 @@ _fzf_opts=(
 export FZF_DEFAULT_OPTS="${(j: :)_fzf_opts}"
 unset _fzf_opts
 
+# zi（zoxide 的交互选择）：预览换成 eza，和 z + Tab、rp 一致；右侧占 30%，给左边的路径多留宽度
+# 设置后 zoxide 不再用自带选项，也不读 FZF_DEFAULT_OPTS，所以带上上面的外观，并补回它自带的行为选项
+# --no-sort 保持按常用程度排序；--keep-right 在路径过长时优先显示末尾；{2..} 是路径，第一列是分数
+if command -v eza >/dev/null 2>&1; then
+  export _ZO_FZF_OPTS="$FZF_DEFAULT_OPTS
+    --exact --no-sort --cycle --keep-right --tabstop=1 --exit-0
+    --bind=ctrl-z:ignore,btab:up,tab:down
+    --preview-window=right,30%
+    --preview 'eza -1 --color=always --icons=always -- {2..}'"
+fi
+
 # 用 fd 列文件（含隐藏文件，排除 .git），Ctrl-T 复用同一条命令
 if command -v fd >/dev/null 2>&1; then
   export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'

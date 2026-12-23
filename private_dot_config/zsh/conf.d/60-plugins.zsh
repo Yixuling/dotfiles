@@ -28,11 +28,13 @@ zstyle ':completion:*:descriptions' format '[%d]'                              #
 zstyle ':fzf-tab:*' use-fzf-default-opts yes # 复用 FZF_DEFAULT_OPTS 的外观
 zstyle ':fzf-tab:*' switch-group '<' '>'
 zstyle ':fzf-tab:*' fzf-flags '--height=60%' # 补全弹窗高度，覆盖全局 40%
+# 选目录时弹窗高度和预览宽度与 zi、rp 一致；更具体的规则会整条取代上面那条
+zstyle ':fzf-tab:complete:(cd|z):*' fzf-flags '--height=40%' '--preview-window=right,30%'
 
-# fzf-tab 预览
+# fzf-tab 预览；输出不是终端，--icons=auto 不会显示图标，所以用 always
 if command -v eza >/dev/null 2>&1; then
-  zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always --icons=auto -- "$realpath"'
-  zstyle ':fzf-tab:complete:z:*' fzf-preview 'eza -1 --color=always --icons=auto -- "$realpath"'
+  zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always --icons=always -- "$realpath"'
+  zstyle ':fzf-tab:complete:z:*' fzf-preview 'eza -1 --color=always --icons=always -- "$realpath"'
 else
   zstyle ':fzf-tab:complete:cd:*' fzf-preview 'command ls -1 -- "$realpath"'
   zstyle ':fzf-tab:complete:z:*' fzf-preview 'command ls -1 -- "$realpath"'

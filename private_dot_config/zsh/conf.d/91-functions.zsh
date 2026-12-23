@@ -31,7 +31,7 @@ rp() {
   local dir
   if [[ -z "$1" ]]; then
     dir=$(print -rl -- $HOME/{Projects,Developer}/*(N-/) | fzf --prompt='project> ' \
-      --delimiter=/ --with-nth=-2.. --preview 'eza -1 --icons=auto -- {}') || return
+      --delimiter=/ --with-nth=-2.. --preview-window=right,30% --preview 'eza -1 --color=always --icons=always -- {}') || return
   elif [[ -d "$1" ]]; then
     dir="${1:A}"
   else
