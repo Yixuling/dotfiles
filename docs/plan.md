@@ -89,6 +89,7 @@
 
 - **fd**：只有全局忽略规则 `~/.config/fd/ignore`，按普通文件纳入。
 - **micro**：默认编辑器，在 `dot_zprofile` 里设为 `EDITOR`。全部用默认设置，没有要纳入的配置文件。
+- **mole**：不纳入 `~/.config/mole`，里面都是它自动生成的文件，每台机器各自生成。`purge_paths` 里不要有 `~/Library/CloudStorage`：`mo purge` 会清理云盘里的构建产物，删除会同步到其他设备。
 
 ## 密钥与提交
 
