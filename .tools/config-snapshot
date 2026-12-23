@@ -1,6 +1,6 @@
 #!/bin/sh
 # 导出工具实际生效的配置，整理配置前后各导一次再 diff，确认只有有意的改动。
-# 用法：.tools/config-snapshot <gh|git|ghostty|hammerspoon|mise|starship>
+# 用法：.tools/config-snapshot <gh|git|ghostty|hammerspoon|mise|rex|starship>
 # 不输出主题色板：行数多，starship 的色板顺序还不固定。改色板时要另外核对。
 # zsh 用 .tools/zsh-snapshot.py。
 set -eu
@@ -36,12 +36,18 @@ case ${1:-} in
     out=$(mise -C / settings ls)
     printf '%s\n' "$out" | LC_ALL=C sort
     ;;
+  rex)
+    # 只含 init.lua 的内容；字体、主题等存在 App 偏好里，不在这里。末尾的 config、instance、hash 每次都可能变，和行号一起去掉
+    rex config check
+    out=$(rex keymap)
+    printf '%s\n' "$out" | sed -e '/^config: /d' -e '/^instance: /d' -e '/^hash: /d' -e 's/init\.lua:[0-9]*/init.lua/'
+    ;;
   starship)
     out=$(starship print-config)
     printf '%s\n' "$out" | awk '/^\[/ { skip = /^\[palettes[.\]]/ } !skip'
     ;;
   *)
-    echo "用法: $0 <gh|git|ghostty|hammerspoon|mise|starship>" >&2
+    echo "用法: $0 <gh|git|ghostty|hammerspoon|mise|rex|starship>" >&2
     exit 2
     ;;
 esac

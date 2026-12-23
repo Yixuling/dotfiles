@@ -9,7 +9,7 @@
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. ✅ 纳入 `~/.config/git` → 见「git 配置」
-6. 逐个讨论终端和 CLI 工具（`~/.config` 下还没讨论的有 fish、raycast、rex、uv、ha、magpie、context7）：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），和我确认保留还是移除，再纳入或移除，并从这份清单里删掉
+6. 逐个讨论终端和 CLI 工具（`~/.config` 下还没讨论的有 fish、raycast、uv、ha、context7）：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），和我确认保留还是移除，再纳入或移除，并从这份清单里删掉
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
@@ -98,6 +98,14 @@
 
 - **配置路径靠系统偏好 `MJConfigFile` 指定**：Hammerspoon 默认读 `~/.hammerspoon`。这项偏好在新机器上手动设置，见 README；辅助功能权限本来就只能手动开，不值得为它维护一个脚本。
 - **`hs` 命令由 brew 安装**：配置里不要调用 `hs.ipc.cliInstall`，它会创建同一个链接，和 brew 冲突。
+
+## Rex 配置
+
+`~/.config/rex` 下的 `init.lua` 和 `themes/Catppuccin Mocha` 按普通文件纳入，不用模板。改完 `init.lua` 执行 `rex config reload`。
+
+- **主题文件和 Ghostty 自带的相同，仍然纳入**：这样 Rex 不依赖 Ghostty。Rex 不会自动读取它，导入时会把内容存进 App 偏好，所以改了文件要在 App 里重新导入。
+- **App 设置手动恢复**：字体、边距、主题等存在 App 偏好里，`init.lua` 目前管不了，要设的项目列在 README。不用 `defaults write` 脚本：键名没有文档，升级后可能失效；主题是二进制数据，仍要手动导入。
+- **⌘O 和 `rp` 列出的项目要一致**：前者在 `init.lua`，后者在 `91-functions.zsh`，改扫描目录或筛选规则时两边一起改。
 
 ## 其他 CLI 工具
 

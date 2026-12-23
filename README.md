@@ -48,13 +48,26 @@
 
    然后打开 Hammerspoon，授予辅助功能权限，并勾选登录时启动。
 
-8. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
+8. 从[官网](https://www.superlogical.com/rex)下载安装 Rex（Homebrew 里没有）。快捷键已随 `init.lua` 部署，其余设置存在 App 里，要在 Settings 中手动设：
+
+   | 位置 | 设置 |
+   |---|---|
+   | General > Client Info | 打开 Remote Control，`rp` 切换会话要用 |
+   | Interface > Appearance | Color scheme 选 Dark |
+   | Themes > Import Theme | 导入 `~/.config/rex/themes/Catppuccin Mocha`（文件对话框里按 ⌘⇧G 输入路径），再把 Dark theme 设成它 |
+   | Interface > Padding | Padding X、Padding Y 都是 12 |
+   | Terminal > Typography | Terminal font 选 Maple Mono NF CN，Font size 13，Line height 增加 10% |
+   | Terminal > Cursor | Cursor style 选竖线（bar） |
+   | Terminal > Keyboard | Option key 设为只有左 Option 当 Alt |
+   | Terminal > Selection | 打开 Copy on selection |
+
+9. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
 
    ```sh
    git config core.hooksPath .githooks
    ```
 
-9. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
+10. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
 
 ## 日常
 
