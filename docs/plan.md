@@ -9,7 +9,7 @@
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. ✅ 纳入 `~/.config/git` → 见「git 配置」
-6. 逐个讨论终端和 CLI 工具（zed、hammerspoon 等）：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），和我确认保留还是移除，再纳入或移除，并从这份清单里删掉
+6. 逐个讨论终端和 CLI 工具（hammerspoon 等）：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），和我确认保留还是移除，再纳入或移除，并从这份清单里删掉
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
@@ -84,6 +84,13 @@
 - **版本浮动，不加 lockfile**：全局版本只供日常使用，两台差几个小版本没有影响；加了 lockfile，每次升级都要多提交一个文件。需要固定版本的项目写在各自的 `mise.toml` 里。
 - **`mise install` 手动执行**：写在 README 的复原流程里，chezmoi 不会自动运行它。
 - **GitHub 令牌**：`credential_command` 通过 `gh auth token` 获取，因为 gh 把令牌存在系统钥匙串里，mise 读不到。
+
+## Zed 配置
+
+保留 Zed 作为 VS Code 之外的轻量编辑器。只纳入 `~/.config/zed/settings.json`，按普通文件，不用模板；在 Zed 界面里改设置会直接写进这个文件，之后 `re-add` 即可。
+
+- **主题用自带的 One Dark**：和 VS Code 的 One Dark Pro 接近。不用终端那套 Catppuccin Mocha，免得多依赖一个第三方扩展。
+- **不纳入 `prompts/`**：它是 Zed 的本地数据库。
 
 ## 其他 CLI 工具
 

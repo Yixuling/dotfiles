@@ -1,0 +1,40 @@
+// Zed 用户设置；文档 https://zed.dev/docs/configuring-zed，默认值用命令面板里的 zed: open default settings 查看
+{
+  // ---- 键位与启动 ----
+
+  "base_keymap": "VSCode",
+  // 启动时显示启动页，不恢复上次的项目
+  "restore_on_startup": "launchpad",
+
+  // ---- 外观 ----
+
+  // 固定用深色，不跟随系统
+  "theme": "One Dark",
+  "buffer_font_family": "Maple Mono NF CN",
+  "buffer_font_fallbacks": ["JetBrains Mono", "Courier New"],
+  "buffer_font_size": 14,
+  "minimap": { "show": "always" },
+
+  // ---- 面板布局：文件类面板在左，agent 在右 ----
+
+  "project_panel": { "dock": "left" },
+  "outline_panel": { "dock": "left" },
+  "collaboration_panel": { "dock": "left" },
+  "git_panel": { "dock": "left" },
+  "agent": { "dock": "right" },
+
+  // ---- 内置终端 ----
+
+  "terminal": {
+    "cursor_shape": "bar",
+    "blinking": "on"
+  },
+
+  // ---- 隐私 ----
+
+  // 不发送崩溃报告和使用数据
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false
+  }
+}
