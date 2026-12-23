@@ -6,7 +6,9 @@
 
 ## 多机器
 
-服务两台个人 Mac：这台叫 `MacBook`，另一台以后接入。两台装的软件可能不同，源目录所在位置也可能不同。
+服务两台个人 Mac，机器名是 `MacBook` 和 `mac-mini`（从 MacBook 用 `ssh mac-mini` 连接）。两台装的软件可能不同，源目录所在位置也可能不同。
+
+改 PATH、语言运行时或 shell 启动文件前，先在两台上都查一遍影响。`mac-mini` 上运行着 Homebridge，它的启动项固定用 `/usr/local/bin/node`，不用 mise 的 Node。
 
 - **源目录位置**：`.chezmoi.toml.tmpl` 会在 `chezmoi init` 时把实际路径写进本机配置的 `sourceDir`，所以源目录放在哪都行。模板改动后，已经初始化过的机器要重新执行一次 `chezmoi init` 才会更新本机配置。
 - **配置文件**：两台机器部署同一套，不按机器区分。没装对应软件时，配置文件就闲置不用。这样做是为了不让每个文件都变成模板，那样维护成本会翻倍。
@@ -84,6 +86,7 @@
 
 - **版本浮动，不加 lockfile**：全局版本只供日常使用，两台差几个小版本没有影响；加了 lockfile，每次升级都要多提交一个文件。需要固定版本的项目写在各自的 `mise.toml` 里。
 - **`mise install` 手动执行**：写在 README 的复原流程里，chezmoi 不会自动运行它。
+- **不在 `dot_zprofile` 里加 shims**：`mise activate` 只在交互式 shell 里执行，所以 `zsh -lc` 可能找不到 node、uv、pnpm，python3 和 dotnet 也不是 mise 的版本，接受这一点。加了 shims，`mac-mini` 上经 `zsh -lc` 执行的 Homebridge 维护命令（`hb-service`、`npm install -g`）会用错 Node。真有程序因为缺它而出错时，再重新考虑。
 - **GitHub 令牌**：`credential_command` 通过 `gh auth token` 获取，因为 gh 把令牌存在系统钥匙串里，mise 读不到。
 
 ## Zed 配置
