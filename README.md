@@ -187,7 +187,7 @@
 - **升级 brew 软件**：`brew upgrade`。chezmoi 只安装缺少的，不升级，也不卸载。
 - **检查 brew 软件是否装齐**：`brew bundle check --global --no-upgrade --verbose`。
 - **新增 mise 工具**：`mise use -g <工具>`，再执行 `chezmoi re-add ~/.config/mise/config.toml`，提交推送。另一台执行 `chezmoi update` 后，再执行 `mise install` 装上。
-- **升级 mise 工具**：`mise upgrade`，在配置写明的版本范围内升级。版本不写进仓库，两台各自升级。
+- **升级 mise 工具**：`mise upgrade`，在配置写明的版本范围内升级。版本不写进仓库，两台各自升级。mise 本身用 `mise self-update` 升级。
 - **修改配置**：直接改 Home 目录里的文件，看过 `chezmoi diff` 后执行 `chezmoi re-add <文件>`，再提交推送。模板（`.tmpl`）要改源目录里的，再执行 `chezmoi apply`。
 
 > [!WARNING]
@@ -204,6 +204,7 @@
 | `els`、`ell`、`ela`、`etree` | 用 eza 列目录：简洁、详细、含隐藏文件、树形 |
 | `delh` | 选择并删除历史记录 |
 | `noh`、`yoh` | 暂停、恢复当前会话的历史记录，暂停期间的命令不会写入历史文件 |
+| `rime-ice` | 更新雾凇拼音的方案和词库，并重新部署鼠须管 |
 
 | 快捷键 | 位置 | 作用 |
 |---|---|---|
