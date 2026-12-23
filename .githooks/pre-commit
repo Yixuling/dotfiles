@@ -48,7 +48,7 @@ git diff --cached --name-only --diff-filter=ACMR > "$tmp/files"
 while IFS= read -r f; do
   case $f in
     *.zsh | *.zsh.tmpl | dot_zshrc* | dot_zprofile*) kind="zsh" ;;
-    *.sh | *.sh.tmpl | .githooks/* | .tools/chezmoi-sandbox | .tools/config-snapshot) kind="sh" ;;
+    *.sh | *.sh.tmpl | .githooks/* | .tools/chezmoi-sandbox | .tools/config-coverage | .tools/config-snapshot) kind="sh" ;;
     private_dot_config/git/config | *.gitconfig) kind="git" ;;
     private_dot_config/ghostty/*) kind="ghostty" ;;
     .chezmoi.toml.tmpl) continue ;;
