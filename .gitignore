@@ -6,3 +6,5 @@ private_dot_config/*gh/*hosts.yml
 # op 的设备标识和登录状态，可能含账户信息；目录权限是 700 时，chezmoi 会加 private_ 前缀
 private_dot_config/op/
 private_dot_config/private_op/
+# ctx7 命令的登录凭据，明文 API key；通配符用来匹配 chezmoi 加的 private_ 前缀
+private_dot_config/*context7/

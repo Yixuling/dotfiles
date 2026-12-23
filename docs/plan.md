@@ -9,7 +9,7 @@
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. ✅ 纳入 `~/.config/git` → 见「git 配置」
-6. 逐个讨论终端和 CLI 工具（`~/.config` 下还没讨论的有 fish、ha、context7、jgit、NuGet、swiftpm）：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），再用 `mattpocock-skills:grilling` 技能拷问我，每个工具单独一场，至少定下下面四件事；我确认理解一致后才动手，改完从这份清单里删掉。漏列的用 `.tools/config-coverage` 查。
+6. 逐个讨论终端和 CLI 工具（`~/.config` 下还没讨论的有 fish、ha、jgit、NuGet、swiftpm）：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），再用 `mattpocock-skills:grilling` 技能拷问我，每个工具单独一场，至少定下下面四件事；我确认理解一致后才动手，改完从这份清单里删掉。漏列的用 `.tools/config-coverage` 查。
    - 软件保留还是移除
    - 怎么安装
    - 哪些配置文件纳入
@@ -113,6 +113,7 @@
 
 ## 其他 CLI 工具
 
+- **context7**：以远程 MCP 服务的方式接入 Claude Code 和 Codex。`ctx7` 命令只在接入时用一次，用 `npx` 临时运行，不固定安装。不纳入 `~/.config/context7`，里面是明文 API key，`.chezmoiignore` 和 `.gitignore` 都排除了它。两份 MCP 配置也含 key，每台机器各自运行 `ctx7 setup` 生成，不用 `op` 模板：`~/.claude.json` 会被 Claude Code 频繁改写，不适合由 chezmoi 管理。
 - **fd**：只有全局忽略规则 `~/.config/fd/ignore`，按普通文件纳入。
 - **micro**：默认编辑器，在 `dot_zprofile` 里设为 `EDITOR`。全部用默认设置，没有要纳入的配置文件。
 - **mole**：不纳入 `~/.config/mole`，里面都是它自动生成的文件，每台机器各自生成。`purge_paths` 里不要有 `~/Library/CloudStorage`：`mo purge` 会清理云盘里的构建产物，删除会同步到其他设备。

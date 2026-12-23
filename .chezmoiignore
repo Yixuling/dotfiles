@@ -15,5 +15,8 @@ docs
 # op 的设备标识和登录状态，自动生成；用命令行手动添加账户时，账户信息也写在里面
 .config/op/**
 
+# ctx7 命令的登录凭据，明文 API key
+.config/context7/**
+
 # 指向另一个本地仓库的补全链接，补全文件随该仓库维护，暂不同步
 .config/zsh/completions/_trove

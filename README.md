@@ -69,13 +69,19 @@
    | Terminal > Keyboard | Option key 设为只有左 Option 当 Alt |
    | Terminal > Selection | 打开 Copy on selection |
 
-10. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
+10. 装好 Claude Code 和 Codex 后，给它们接入 Context7（查库文档的 MCP 服务），按提示登录，接入方式选 MCP：
+
+    ```sh
+    npx ctx7@latest setup
+    ```
+
+11. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
 
     ```sh
     git config core.hooksPath .githooks
     ```
 
-11. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
+12. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
 
 ## 日常
 
