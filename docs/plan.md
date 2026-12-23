@@ -31,6 +31,7 @@
   - 初版用 `brew bundle dump --formula --cask --tap` 生成，之后手动增删，按用途分组。不要重新 dump 覆盖，会丢掉分组和注释。不收 VS Code 扩展，它有自己的管理方式；也不收 Python 命令行工具，它们由 mise 管理。
   - 先全部放进公共段，第二台明确不要某个软件时，再移到本机段。
   - 机器上已手动安装的 App 要先接管：退出 App（开着时接管，1Password 崩溃过），再执行 `brew install --cask --adopt <名字>`。终端程序需要有「系统设置 → 隐私与安全性 → App 管理」权限，否则会报 `Operation not permitted`。
+- **`~/.config/homebrew/brew.env`**：brew 自己的环境变量，按普通文件纳入。写在这里而不是 zsh 里，这样安装脚本等不加载 zsh 配置的进程调用 brew 时也生效。同目录的 `trust.json.lock` 是自动生成的，不纳入。
 - **安装脚本**：`.chezmoiscripts/run_onchange_after_install-packages.sh.tmpl` 执行 `brew bundle install --no-upgrade`。
   - 放在 `.chezmoiscripts/` 里：放在根目录时，pre-commit hook 会把它当成误部署到 Home 目录的文件而拦下。
   - 用 `after`：先部署好配置文件，某个软件装失败也不影响。失败后下次 apply 会重试。
