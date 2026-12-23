@@ -4,7 +4,7 @@
 
 用 chezmoi 管理个人 Mac 的配置文件。本仓库就是 chezmoi 的源目录，推送到**公开**的 GitHub 仓库 Yixuling/dotfiles。
 
-动手做 `docs/plan.md`「进度」里的任何一步之前，先读这个文件。它记录了已经定下的决策和理由，以及剩余的步骤，已定的事项不要重新讨论。
+纳入、移除工具，或改动已有配置的做法之前，先读 `docs/plan.md`。它记录了已经定下的决策和理由，已定的事项不要重新讨论。
 
 ## 结构
 
@@ -24,7 +24,13 @@
 | 符号链接 | 先确认链接目标在其他机器上也存在，再 `chezmoi add --template-symlinks`。这个参数只把指向家目录或源目录内部的绝对路径改写成模板变量 |
 | 安装器自动写入的内容 | 先判断要不要保留，不要顺手收进来，见「已知干扰」 |
 | 工具自动生成的文件、登录状态、本地数据库 | 不纳入，在 `docs/plan.md` 记一行原因；可能含凭据的，再同时写进 `.chezmoiignore` 和 `.gitignore` |
-| 移除工具 | 备份配置；`rg --hidden -n -i -M 200 <工具> . ~/.config` 找全仓库和 `~/.config` 里的引用（含注释；`-M` 不打印超长行，压缩过的文件一行就有几百 KB）；删 Brewfile 条目并 apply；确认它没在运行后 `brew uninstall`；`trash` 配置和状态目录。另一台要手动卸载，chezmoi 不会卸载软件 |
+| 移除工具 | 备份配置；`rg --hidden -n -i -M 200 -g '!**/raycast/extensions/**' <工具> . ~/.config` 找全仓库和 `~/.config` 里的引用（含注释；`-M` 不打印超长行，压缩过的文件一行就有几百 KB）；再用 `rg -l -i -g package.json <工具> ~/.config/raycast/extensions` 查有没有 Raycast 扩展依赖它；删 Brewfile 条目并 apply；确认它没在运行后 `brew uninstall`；`trash` 配置和状态目录。另一台要手动卸载，chezmoi 不会卸载软件 |
+
+**讨论新工具**：`.tools/config-coverage` 列出 `~/.config` 下还没有结论的条目，每个按下面的流程处理。
+
+1. 查使用证据：shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置和 Raycast 扩展的引用、App 使用情况。
+2. 用 `mattpocock-skills:grilling` 技能拷问我，至少定下四件事：软件保留还是移除；怎么安装；哪些配置文件纳入；不在配置文件里的设置和附属包（App 偏好、插件、全局工具）怎么恢复。
+3. 我确认理解一致后才动手，并把结论写进 `docs/plan.md`。
 
 **整理新纳入的配置**：
 

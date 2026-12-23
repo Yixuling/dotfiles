@@ -1,11 +1,10 @@
 #!/bin/sh
 # 列出 ~/.config 下还没有结论的条目：既没纳入 chezmoi，docs/plan.md 也没有记录。没有输出表示都有结论。
 # 只提示、不放进 hook：装新软件随时会多出目录，不该因此拦下提交。
-# 算作「有记录」的写法：`~/.config/<名字>`、行首的 - **<名字>**，或第 6 步「还没讨论的有」清单。
+# 算作「有记录」的写法：`~/.config/<名字>`，或行首的 - **<名字>**。
 set -eu
 plan=$(dirname "$0")/../docs/plan.md
 managed=$(chezmoi managed --include=files,symlinks)
-pending=$(sed -n 's/.*还没讨论的有 \([^）]*\)）.*/\1/p' "$plan" | sed 's/、/\n/g')
 
 find ~/.config -mindepth 1 -maxdepth 1 ! -name .DS_Store | sort | while IFS= read -r path; do
   name=${path##*/}
@@ -13,7 +12,6 @@ find ~/.config -mindepth 1 -maxdepth 1 ! -name .DS_Store | sort | while IFS= rea
   [ "$name" = chezmoi ] && continue
   # 用 awk 按字面比较，名字里的 . 不当正则
   printf '%s\n' "$managed" | awk -v p=".config/$name" '$0 == p || index($0, p "/") == 1 { f = 1 } END { exit !f }' && continue
-  printf '%s\n' "$pending" | grep -qxF -- "$name" && continue
   awk -v a="~/.config/$name\`" -v b="~/.config/$name/" -v c="- **$name**" \
     'index($0, a) || index($0, b) || index($0, c) == 1 { f = 1 } END { exit !f }' "$plan" && continue
   printf '%s\n' "$name"

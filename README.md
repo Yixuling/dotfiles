@@ -7,7 +7,7 @@
 ## 新机器复原
 
 1. 安装 [Homebrew](https://brew.sh/)，并执行安装器最后提示的 `shellenv` 命令，确认当前 shell 能找到 `brew`。
-2. 安装 chezmoi 和 gh，登录 GitHub（推送时要用）：
+1. 安装 chezmoi 和 gh，登录 GitHub（推送时要用）：
 
    ```sh
    brew install chezmoi gh
@@ -16,8 +16,8 @@
 
    问是否用 GitHub 凭据认证 Git（Authenticate Git with your GitHub credentials）时选 No：部署后的 git 配置已经包含这项，选 Yes 会多生成一个 `~/.gitconfig`，盖过部署的配置。
 
-3. 用[官方脚本](https://mise.jdx.dev/installing-mise.html)安装 mise，位置须是默认的 `~/.local/bin/mise`。
-4. 把仓库克隆到任意目录，在仓库里初始化，按提示输入机器名：
+1. 用[官方脚本](https://mise.jdx.dev/installing-mise.html)安装 mise，位置须是默认的 `~/.local/bin/mise`。
+1. 把仓库克隆到任意目录，在仓库里初始化，按提示输入机器名：
 
    ```sh
    git clone https://github.com/Yixuling/dotfiles.git
@@ -25,7 +25,7 @@
    chezmoi init --source "$PWD"
    ```
 
-5. 检查会覆盖哪些现有文件，确认后部署：
+1. 检查会覆盖哪些现有文件，确认后部署：
 
    ```sh
    chezmoi diff
@@ -34,21 +34,21 @@
 
    `apply` 会克隆 Oh My Zsh 和插件，再按 Brewfile 安装缺少的软件。有的软件安装时要输入管理员密码。中途失败时，处理后重新执行 `chezmoi apply`。
 
-6. 安装 mise 管理的语言运行时和工具：
+1. 安装 mise 管理的语言运行时和工具：
 
    ```sh
    ~/.local/bin/mise install
    ```
 
-7. 打开 1Password 并登录，在「设置 → 开发者」里打开「与 1Password CLI 集成」，然后验证，能列出账户即可：
+1. 打开 1Password 并登录，在「设置 → 开发者」里打开「与 1Password CLI 集成」，然后验证，能列出账户即可：
 
    ```sh
    op account list
    ```
 
-   macOS 询问是否允许终端访问其他 App 的数据时，点允许。没有这项权限，`op` 读不到 1Password 的设置，会误报 `No accounts configured`。
+   macOS 询问是否允许终端访问其他 App 的数据时，点允许。没有这项权限，`op` 读不到 1Password 的设置，会误报 `No accounts configured`。仍然没有账户时，执行 `op --debug vault list`，看有没有 `operation not permitted`。
 
-8. 让 Hammerspoon 读取 `~/.config` 下的配置（它默认读 `~/.hammerspoon`）：
+1. 让 Hammerspoon 读取 `~/.config` 下的配置（它默认读 `~/.hammerspoon`）：
 
    ```sh
    defaults write org.hammerspoon.Hammerspoon MJConfigFile "$HOME/.config/hammerspoon/init.lua"
@@ -56,7 +56,7 @@
 
    然后打开 Hammerspoon，授予辅助功能权限，并勾选登录时启动。
 
-9. 从[官网](https://www.superlogical.com/rex)下载安装 Rex（Homebrew 里没有）。快捷键已随 `init.lua` 部署，其余设置存在 App 里，要在 Settings 中手动设：
+1. 从[官网](https://www.superlogical.com/rex)下载安装 Rex（Homebrew 里没有）。快捷键已随 `init.lua` 部署，其余设置存在 App 里，要在 Settings 中手动设：
 
    | 位置 | 设置 |
    |---|---|
@@ -69,19 +69,19 @@
    | Terminal > Keyboard | Option key 设为只有左 Option 当 Alt |
    | Terminal > Selection | 打开 Copy on selection |
 
-10. 装好 Claude Code 和 Codex 后，给它们接入 Context7（查库文档的 MCP 服务），按提示登录，接入方式选 MCP：
+1. 装好 Claude Code 和 Codex 后，给它们接入 Context7（查库文档的 MCP 服务），按提示登录，接入方式选 MCP：
 
-    ```sh
-    npx ctx7@latest setup
-    ```
+   ```sh
+   npx ctx7@latest setup
+   ```
 
-11. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
+1. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
 
-    ```sh
-    git config core.hooksPath .githooks
-    ```
+   ```sh
+   git config core.hooksPath .githooks
+   ```
 
-12. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
+1. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
 
 ## 日常
 

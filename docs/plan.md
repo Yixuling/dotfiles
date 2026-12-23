@@ -9,11 +9,7 @@
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. ✅ 纳入 `~/.config/git` → 见「git 配置」
-6. ✅ 逐个讨论 `~/.config` 下的终端和 CLI 工具。以后用 `.tools/config-coverage` 查漏，有新条目时按同样的流程处理：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），再用 `mattpocock-skills:grilling` 技能拷问我，至少定下下面四件事；我确认理解一致后才动手。
-   - 软件保留还是移除
-   - 怎么安装
-   - 哪些配置文件纳入
-   - 不在配置文件里的设置和附属包（App 偏好、插件、全局工具）怎么恢复
+6. ✅ 逐个讨论 `~/.config` 下的终端和 CLI 工具 → 见各工具的小节和「其他 CLI 工具」；以后新增的工具按 `AGENTS.md`「讨论新工具」处理
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
@@ -43,7 +39,7 @@
 - **Brewfile**：源文件是 `private_dot_config/homebrew/Brewfile.tmpl`，部署到 `~/.config/homebrew/Brewfile`，这是 `brew bundle --global` 的默认位置。
   - 初版用 `brew bundle dump --formula --cask --tap` 生成，之后手动增删。不收 VS Code 扩展，它有自己的管理方式；也不收 Python 命令行工具，它们由 mise 管理。
   - 先全部放进公共段，第二台明确不要某个软件时，再移到本机段。
-  - 机器上已手动安装的 App 要先用 `brew install --cask --adopt <名字>` 接管。终端程序需要有「系统设置 → 隐私与安全性 → App 管理」权限，否则会报 `Operation not permitted`。
+  - 机器上已手动安装的 App 要先接管：退出 App（开着时接管，1Password 崩溃过），再执行 `brew install --cask --adopt <名字>`。终端程序需要有「系统设置 → 隐私与安全性 → App 管理」权限，否则会报 `Operation not permitted`。
 - **安装脚本**：`.chezmoiscripts/run_onchange_after_install-packages.sh.tmpl` 执行 `brew bundle install --no-upgrade`。
   - 放在 `.chezmoiscripts/` 里：放在根目录时，pre-commit hook 会把它当成误部署到家目录的文件而拦下。
   - 用 `after`：先部署好配置文件，某个软件装失败也不影响。失败后下次 apply 会重试。
