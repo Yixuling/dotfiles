@@ -24,7 +24,7 @@ if [ -s "$denylist" ]; then
   [ -n "$hits" ] && err "暂存区含有 .git/info/denylist 里的个人标识：
 $hits"
 else
-  err "缺少 .git/info/denylist（个人标识名单），见 CLAUDE.md「公开仓库」"
+  err "缺少 .git/info/denylist（个人标识名单），见 AGENTS.md「公开仓库」"
 fi
 
 # 3. 密钥：gitleaks 按内置规则识别各类令牌和私钥，只扫暂存区。没装时只提示、不拦截，免得新机器装好前无法提交。

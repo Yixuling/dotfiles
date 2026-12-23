@@ -1,6 +1,7 @@
 # chezmoi 不管理的目标路径（相对于家目录），支持 glob 和模板
 
 # 仓库自身的文档，不部署到家目录
+AGENTS.md
 CLAUDE.md
 README.md
 docs
