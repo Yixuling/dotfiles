@@ -23,7 +23,8 @@
 | 新模板（`.tmpl`） | 先看家目录里有没有同名文件，有就对比并备份，再在源目录写模板并 `chezmoi apply` |
 | 符号链接 | 先确认链接目标在其他机器上也存在，再 `chezmoi add --template-symlinks`。这个参数只把指向家目录或源目录内部的绝对路径改写成模板变量 |
 | 安装器自动写入的内容 | 先判断要不要保留，不要顺手收进来，见「已知干扰」 |
-| 移除工具 | 备份配置；`rg -i <工具>` 找全仓库和 `~/.config` 里的引用（含注释）；删 Brewfile 条目并 apply；确认它没在运行后 `brew uninstall`；`trash` 配置和状态目录。另一台要手动卸载，chezmoi 不会卸载软件 |
+| 工具自动生成的文件、登录状态、本地数据库 | 不纳入，在 `docs/plan.md` 记一行原因；可能含凭据的，再同时写进 `.chezmoiignore` 和 `.gitignore` |
+| 移除工具 | 备份配置；`rg --hidden -n -i -M 200 <工具> . ~/.config` 找全仓库和 `~/.config` 里的引用（含注释；`-M` 不打印超长行，压缩过的文件一行就有几百 KB）；删 Brewfile 条目并 apply；确认它没在运行后 `brew uninstall`；`trash` 配置和状态目录。另一台要手动卸载，chezmoi 不会卸载软件 |
 
 **整理新纳入的配置**：
 
