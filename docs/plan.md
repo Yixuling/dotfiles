@@ -9,7 +9,7 @@
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. ✅ 纳入 `~/.config/git` → 见「git 配置」
-6. 逐个讨论并纳入终端和 CLI 工具的配置（lazygit、eza、zed、hammerspoon、gh 等），讨论完一个纳入一个，并从这份清单里删掉
+6. 逐个讨论并纳入终端和 CLI 工具的配置（eza、zed、hammerspoon、gh 等），讨论完一个纳入一个，并从这份清单里删掉
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 

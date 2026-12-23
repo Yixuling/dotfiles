@@ -3,7 +3,7 @@
 # Homebrew 的 PATH、FPATH、MANPATH 等
 [[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 
-# 让 lazygit 等在 macOS 上默认读 ~/.config，而不是 ~/Library/Application Support
+# 让遵循 XDG 规范的工具在 macOS 上也读 ~/.config，而不是 ~/Library/Application Support
 export XDG_CONFIG_HOME="$HOME/.config"
 
 # PATH：须在 /etc/zprofile 的 path_helper 之后设置，故不放 .zshenv
