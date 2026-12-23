@@ -4,85 +4,64 @@
 {{- /* 默认都放公共段。某台机器不要某个软件时，把它移到文件末尾该机器的段里：
 {{ if eq .machine "MacBook" }} ... {{ end }}，机器名见 chezmoi data 的 machine */}}
 
-# Clone of cat(1) with syntax highlighting and Git integration
-brew "bat"
-# Manage your dotfiles across multiple diverse machines, securely
-brew "chezmoi"
-# Modern, maintained replacement for ls
-brew "eza"
-# Simple, fast and user-friendly alternative to find
-brew "fd"
-# Play, record, convert, and stream select audio and video codecs
-brew "ffmpeg"
-# Command-line fuzzy finder written in Go
-brew "fzf"
-# GitHub command-line tool
-brew "gh"
-# Distributed revision control system
-brew "git"
-# Syntax-highlighting pager for git and diff output
-brew "git-delta"
-# Audit git repos for secrets
-brew "gitleaks"
-# Render markdown on the CLI
-brew "glow"
-# Tools and libraries to manipulate images in select formats
-brew "imagemagick"
-# Fast and powerful Git hooks manager for any type of projects
-brew "lefthook"
-# Library to render SVG files using Cairo
-brew "librsvg"
-# Modern and intuitive terminal-based text editor
-brew "micro"
-# Deep clean and optimize your Mac
-brew "mole"
-# Swiss-army knife of markup format conversion
-brew "pandoc"
-# PDF rendering library (based on the xpdf-3.0 code base)
-brew "poppler"
-# Command-line shell and scripting language
-brew "powershell"
-# Search tool like grep and The Silver Searcher
-brew "ripgrep"
-# CLI proxy to minimize LLM token consumption
-brew "rtk"
-# Static analysis and lint tool, for (ba)sh scripts
-brew "shellcheck"
-# SQLite extension providing 256-bit AES encryption
-brew "sqlcipher"
-# Microsoft SQL Server command-line interface
-brew "sqlcmd"
-# Cross-shell prompt for astronauts
-brew "starship"
-# Generator for LS_COLORS with support for multiple color themes
-brew "vivid"
-# Process YAML, JSON, XML, CSV and properties documents from the CLI
-brew "yq"
-# Shell extension to navigate your filesystem faster
-brew "zoxide"
-# Password manager that keeps all passwords secure behind one password
-cask "1password"
-# Command-line interface for 1Password
-cask "1password-cli"
-# Monospaced typeface with comic-style lettering
-cask "font-comic-mono"
-# Monospaced coding face with a tall lowercase and programming ligatures
-cask "font-jetbrains-mono"
-# Chinese typeface with strokes based on regular-script handwriting
-cask "font-lxgw-wenkai"
-# Monospaced coding font with CJK glyphs and Nerd Fonts icons
-cask "font-maple-mono-nf-cn"
-# Variable serif typeface for Chinese, Japanese and Korean text
-cask "font-source-han-serif-vf"
-# Terminal emulator that uses platform-native UI and GPU acceleration
-cask "ghostty"
-# Desktop automation application
-cask "hammerspoon"
-# Open source implementation of Microsoft's .NET Framework
-cask "mono-mdk"
-# Control your tools with a few keystrokes
-cask "raycast"
-# Rime input method engine
-cask "squirrel-app"
-# Multiplayer code editor
-cask "zed"
+# ---- 终端与 shell ----
+
+cask "ghostty"  # 终端
+brew "starship" # 提示符
+brew "zoxide"   # 按使用频率跳转目录（z、zi）
+brew "fzf"      # 模糊搜索；历史、文件和补全的选择界面都用它
+brew "vivid"    # 生成 LS_COLORS 文件配色
+
+# ---- 文件查看与搜索 ----
+
+brew "bat"     # 带语法高亮的 cat，也用于 man 和 --help
+brew "eza"     # 带图标和 git 状态的 ls
+brew "fd"      # 查找文件，代替 find
+brew "ripgrep" # 搜索文件内容，代替 grep
+brew "glow"    # 在终端里渲染 Markdown
+brew "micro"   # 终端编辑器，默认的 EDITOR
+brew "yq"      # 读写 YAML、JSON、TOML 等格式
+
+# ---- Git 与代码检查 ----
+
+brew "git"        # 版本控制
+brew "git-delta"  # git diff 的高亮分页器
+brew "gh"         # GitHub 命令行，也负责 git 凭据
+brew "lefthook"   # 管理项目的 git hook
+brew "gitleaks"   # 扫描密钥，本仓库的 hook 用
+brew "shellcheck" # 检查 shell 脚本，本仓库的 hook 用
+
+# ---- 开发与数据库 ----
+
+cask "zed"        # 轻量代码编辑器
+brew "powershell" # PowerShell
+cask "mono-mdk"   # 运行和构建 .NET Framework 程序
+brew "sqlcmd"     # SQL Server 命令行客户端
+brew "sqlcipher"  # 读写加密的 SQLite 数据库
+brew "rtk"        # 压缩命令输出，减少编码代理消耗的 token
+
+# ---- 文档与媒体转换 ----
+
+brew "pandoc"      # 文档格式互转
+brew "poppler"     # PDF 工具，如 pdftotext、pdftoppm
+brew "imagemagick" # 图片处理
+brew "librsvg"     # 渲染 SVG（rsvg-convert）
+brew "ffmpeg"      # 音视频处理
+
+# ---- 系统与效率 ----
+
+brew "chezmoi"       # 管理本仓库的配置文件
+brew "mole"          # 清理和优化 macOS（mo）
+cask "raycast"       # 启动器
+cask "hammerspoon"   # 窗口快捷键等桌面自动化
+cask "squirrel-app"  # 鼠须管，Rime 输入法
+cask "1password"     # 密码管理
+cask "1password-cli" # 1Password 命令行（op）
+
+# ---- 字体 ----
+
+cask "font-maple-mono-nf-cn"    # 终端和编辑器的主字体，含中文和 Nerd Font 图标
+cask "font-jetbrains-mono"      # 编辑器的备用等宽字体
+cask "font-comic-mono"          # 漫画手写风等宽字体
+cask "font-lxgw-wenkai"         # 霞鹜文楷
+cask "font-source-han-serif-vf" # 思源宋体（可变字重）
