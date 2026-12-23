@@ -41,8 +41,10 @@ else
 fi
 
 # 4. 一致性：源目录与 Home 目录一致（脚本和 externals 每次 apply 都会执行，不参与比较）。
+#    只列文件名：完整差异可能很长，需要时再按文件查看。
 chezmoi verify --exclude=scripts,externals >/dev/null 2>&1 ||
-  err "chezmoi verify 未通过：源目录与 Home 目录不一致，先运行 chezmoi diff --exclude=scripts,externals 查看"
+  err "chezmoi verify 未通过：以下文件在源目录与 Home 目录里不一致，用 chezmoi diff ~/<文件> 逐个查看：
+$(chezmoi status --exclude=scripts,externals 2>&1)"
 
 # 5. 语法：检查暂存的 shell、zsh、git、Ghostty、TOML、YAML、Lua 文件和 Zed 设置，模板先渲染。shellcheck 不支持 zsh，zsh 文件只用 zsh -n 查语法。
 #    .chezmoi.toml.tmpl 用到只在 init 时可用的函数，渲染不了，跳过。
