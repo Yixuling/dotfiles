@@ -136,7 +136,7 @@
 
 ## Codex 配置
 
-用官方方式手动安装，不放进 Brewfile。`~/.codex` 里只纳入全局指令 `AGENTS.md`。RTK 初始化会写入带主目录的绝对路径，用模板生成同一行，避免重复追加或提交用户名。命令输出的处理规则直接写在正文里，不依赖 Codex 展开 `@路径`。两层 ignore 都排除其余内容：
+用官方方式手动安装，不放进 Brewfile。`~/.codex` 里只纳入全局指令 `AGENTS.md`。RTK 初始化会写入带 Home 目录的绝对路径，用模板生成同一行，避免重复追加或提交用户名。命令输出的处理规则直接写在正文里，不依赖 Codex 展开 `@路径`。两层 ignore 都排除其余内容：
 
 - **`config.toml`**：含 Context7 的明文 key 和用户名路径，桌面 App 也会往里写运行时配置。用模板去掉 key 的话，App 每次改写都要手动合并，不值得。要手动恢复的设置列在 README。
 - **`RTK.md`、`hooks.json`**：由 `rtk init -g --codex` 和 `rex skill setup` 生成。
