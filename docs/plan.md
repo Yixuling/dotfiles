@@ -9,7 +9,11 @@
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. ✅ 纳入 `~/.config/git` → 见「git 配置」
-6. 逐个讨论终端和 CLI 工具（`~/.config` 下还没讨论的有 fish、ha、context7）：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），和我确认保留还是移除，再纳入或移除，并从这份清单里删掉
+6. 逐个讨论终端和 CLI 工具（`~/.config` 下还没讨论的有 fish、ha、context7、jgit、NuGet、op、swiftpm）：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），再用 `mattpocock-skills:grilling` 技能拷问我，每个工具单独一场，至少定下下面四件事；我确认理解一致后才动手，改完从这份清单里删掉。漏列的用 `.tools/config-coverage` 查。
+   - 软件保留还是移除
+   - 怎么安装
+   - 哪些配置文件纳入
+   - 不在配置文件里的设置和附属包（App 偏好、插件、全局工具）怎么恢复
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
