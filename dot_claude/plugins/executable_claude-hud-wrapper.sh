@@ -6,7 +6,7 @@
 # Lives outside plugins/cache/, so plugin upgrades do not overwrite it.
 
 cols=${COLUMNS:-}
-case "$cols" in ""|*[!0-9]*) cols=$(stty size </dev/tty 2>/dev/null | awk '{print $2}');; esac
+case "$cols" in ""|*[!0-9]*) cols=$(stty size 2>/dev/null </dev/tty | awk '{print $2}');; esac
 case "$cols" in ""|*[!0-9]*) cols=120;; esac
 export COLUMNS=$(( cols > 4 ? cols - 4 : 1 ))
 
