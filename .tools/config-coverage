@@ -1,18 +1,29 @@
 #!/bin/sh
-# 列出 ~/.config 下还没有结论的条目：既没纳入 chezmoi，docs/plan.md 也没有记录。没有输出表示都有结论。
+# 列出 ~/.config 下和家目录里以 . 开头的条目中还没有结论的：既没纳入 chezmoi，docs/plan.md 也没有记录。没有输出表示都有结论。
 # 只提示、不放进 hook：装新软件随时会多出目录，不该因此拦下提交。
-# 算作「有记录」的写法：`~/.config/<名字>`，或行首的 - **<名字>**。
+# 算作「有记录」的写法：`~/.config/<名字>`、`~/.<名字>`；~/.config 下的还可以是行首的 - **<名字>**。
+# 不扫描 ~/Library：里面大多是 App 自动生成的，讨论每个工具时单独问。
 set -eu
 plan=$(dirname "$0")/../docs/plan.md
-managed=$(chezmoi managed --include=files,symlinks)
+managed=$(chezmoi managed --include=files,symlinks,externals)
 
-find ~/.config -mindepth 1 -maxdepth 1 ! -name .DS_Store | sort | while IFS= read -r path; do
-  name=${path##*/}
-  # chezmoi 自己的本机配置，由 chezmoi init 生成
-  [ "$name" = chezmoi ] && continue
+{
+  find ~/.config -mindepth 1 -maxdepth 1 ! -name .DS_Store
+  find ~ -mindepth 1 -maxdepth 1 -name '.*'
+} | sort | while IFS= read -r path; do
+  rel=${path#"$HOME"/}
+  case $rel in
+    # chezmoi 自己的本机配置，由 chezmoi init 生成
+    .config/chezmoi) continue ;;
+    # 系统文件，以及存放各工具数据的公共目录
+    .DS_Store | .CFUserTextEncoding | .Trash | .cache | .config | .local) continue ;;
+    .config/*) bullet="- **${rel#.config/}**" ;;
+    *) bullet= ;;
+  esac
   # 用 awk 按字面比较，名字里的 . 不当正则
-  printf '%s\n' "$managed" | awk -v p=".config/$name" '$0 == p || index($0, p "/") == 1 { f = 1 } END { exit !f }' && continue
-  awk -v a="~/.config/$name\`" -v b="~/.config/$name/" -v c="- **$name**" \
-    'index($0, a) || index($0, b) || index($0, c) == 1 { f = 1 } END { exit !f }' "$plan" && continue
-  printf '%s\n' "$name"
+  printf '%s\n' "$managed" | awk -v p="$rel" '$0 == p || index($0, p "/") == 1 { f = 1 } END { exit !f }' && continue
+  awk -v a="~/$rel\`" -v b="~/$rel/" -v c="$bullet" \
+    'index($0, a) || index($0, b) || (c != "" && index($0, c) == 1) { f = 1 } END { exit !f }' "$plan" && continue
+  # shellcheck disable=SC2088 # 就是要原样打印 ~
+  printf '~/%s\n' "$rel"
 done

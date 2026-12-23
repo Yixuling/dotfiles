@@ -38,6 +38,10 @@ while read -r ref sha _ remote_sha; do
     [ -n "$hits" ] && err "$ref 待推送的提交含有 .git/info/denylist 里的个人标识：
 $hits"
   fi
+  # 名单之外，再按格式找身份证号和邮箱，规则见 pii-scan；提交信息加上 + 前缀，当作新增行检查
+  hits=$({ cat "$tmp/diff"; echo '+++ 提交信息'; sed 's/^/+/' "$tmp/messages"; } | sh .githooks/pii-scan) ||
+    err "$ref 待推送的提交疑似含有身份证号或邮箱（已打码）：
+$hits"
 
   # 2. 密钥：gitleaks git 只扫差异，提交信息另外从标准输入扫
   if command -v gitleaks >/dev/null 2>&1; then

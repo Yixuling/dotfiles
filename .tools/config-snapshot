@@ -44,10 +44,21 @@ case ${1:-} in
     printf '%s\n' "$out" | sed -e '/^config: /d' -e '/^instance: /d' -e '/^hash: /d' -e 's/init\.lua:[0-9]*/init.lua/'
     ;;
   rime)
-    # 读部署后合并好的结果，改完配置要先重新部署鼠须管；__build_info 是时间戳，去掉
+    # 读部署后合并好的结果。__build_info 记着部署时各源文件的修改时间，和现在的对不上，
+    # 说明改完还没重新部署，读到的是旧结果，这时报错退出
+    rime=$HOME/Library/Rime
+    for f in default squirrel rime_ice; do
+      built=$rime/build/$f.yaml
+      [ "$f" = rime_ice ] && built=$rime/build/$f.schema.yaml
+      deployed=$(yq ".__build_info.timestamps[\"$f.custom\"]" "$built")
+      if [ "$deployed" != "$(stat -f %m "$rime/$f.custom.yaml")" ]; then
+        echo "$f.custom.yaml 改动后还没有重新部署，先在鼠须管菜单里选「重新部署」" >&2
+        exit 1
+      fi
+    done
     for f in default squirrel rime_ice.schema; do
       echo "## $f"
-      yq 'del(.__build_info) | sort_keys(..)' "$HOME/Library/Rime/build/$f.yaml"
+      yq 'del(.__build_info) | sort_keys(..)' "$rime/build/$f.yaml"
     done
     ;;
   starship)

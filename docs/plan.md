@@ -110,7 +110,7 @@
 
 输入法用鼠须管加雾凇拼音。只纳入 `~/Library/Rime` 下的 `default`、`rime_ice`、`squirrel` 三个 `.custom.yaml`，按普通文件，不用模板。改完要重新部署鼠须管才生效。
 
-- **方案和词库不纳入**：由 plum 下载到同一目录，用 `rime-ice` 更新，它不会改动 `.custom.yaml`。plum 手动克隆，见 README；它只在更新词库时用到，不放进 `.chezmoiexternal.toml`。
+- **方案和词库不纳入**：由 plum 下载到同一目录，用 `rime-ice` 更新，它不会改动 `.custom.yaml`。plum 手动克隆到 `~/.plum`，见 README；它只在更新词库时用到，不放进 `.chezmoiexternal.toml`。
 - **不纳入 `my_phrase.txt`**：里面有证件号和邮箱，在机器之间手动复制。缺少它时只是没有这些短语。
 - **不纳入 `*.userdb`、`installation.yaml`、`user.yaml`、`build/`**：分别是输入习惯记录、本机安装信息、状态和编译结果，都是自动生成的。
 - **`.chezmoiignore` 和 `.gitignore` 都排除了 `my_phrase.txt` 和 `*.userdb`**：本机名单和 gitleaks 不一定认得出里面的内容。

@@ -26,10 +26,10 @@
 | 工具自动生成的文件、登录状态、本地数据库 | 不纳入，在 `docs/plan.md` 记一行原因；可能含凭据的，再同时写进 `.chezmoiignore` 和 `.gitignore` |
 | 移除工具 | 备份配置；`rg --hidden -n -i -M 200 -g '!**/raycast/extensions/**' <工具> . ~/.config` 找全仓库和 `~/.config` 里的引用（含注释；`-M` 不打印超长行，压缩过的文件一行就有几百 KB）；再用 `rg -l -i -g package.json <工具> ~/.config/raycast/extensions` 查有没有 Raycast 扩展依赖它；删 Brewfile 条目并 apply；确认它没在运行后 `brew uninstall`；`trash` 配置和状态目录。另一台要手动卸载，chezmoi 不会卸载软件 |
 
-**讨论新工具**：`.tools/config-coverage` 列出 `~/.config` 下还没有结论的条目，每个按下面的流程处理。
+**讨论新工具**：`.tools/config-coverage` 列出 `~/.config` 下和家目录里以 `.` 开头、还没有结论的条目，每个按下面的流程处理。
 
 1. 查使用证据：shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置和 Raycast 扩展的引用、App 使用情况。
-2. 用 `mattpocock-skills:grilling` 技能拷问我，至少定下四件事：软件保留还是移除；怎么安装；哪些配置文件纳入；不在配置文件里的设置和附属包（App 偏好、插件、全局工具）怎么恢复。
+2. 用 `mattpocock-skills:grilling` 技能拷问我，至少定下四件事：软件保留还是移除；怎么安装；哪些配置文件纳入（先查它在 `~/.config` 之外还有哪些文件，如 `~/Library`）；不在配置文件里的设置和附属包（App 偏好、插件、全局工具）怎么恢复。
 3. 我确认理解一致后才动手，并把结论写进 `docs/plan.md`。
 
 **整理新纳入的配置**：
@@ -43,6 +43,8 @@
 
 - 一定要排除 scripts：带 `run_` 脚本以后，完整的 `verify` 会一直失败。
 - 不带排除参数的完整 `chezmoi diff` 仍然要人工看一遍，脚本和 externals 的变化都在里面。
+
+**同步 README**：增删或改名 shell 函数、别名、快捷键时，同步 README「常用命令和快捷键」。
 
 **补 ignore 规则后清理源文件**：文件被 `.chezmoiignore` 排除以后，`chezmoi forget` 会报 `not managed`，不再处理它。这时直接 `trash` 掉源目录里对应的那个文件即可。
 
