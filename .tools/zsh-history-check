@@ -11,6 +11,11 @@ keys=$keys': MY_TOKEN=drop-token\r: DB_PASS=drop-pass\r: api_key=drop-lower\r: O
 keys=$keys': --password=drop-equals\r: --password drop-space\r: "Authorization: Bearer drop-bearer"\r'
 keys=$keys': "x-api-key: drop-header"\r: --api_key drop-underscore\r: db://u:drop-url@h/x\r'
 keys=$keys': sk-ant-drop-prefix\r: sqlcmd -S h -P drop-sqlcmd\r: user-secrets set k drop-dotnet\r'
+keys=$keys': --access-token drop-access\r: --client-secret drop-client\r: --auth-token drop-auth\r'
+keys=$keys': curl -u alice:drop-basic\r: curl -s --user=alice:drop-user\r: PASS=drop-bare\r'
+keys=$keys': curl -ualice:drop-short\r: curl -sSu alice:drop-cluster\r:curl -u alice https://example.org/keep-prompt\r: DBPASS=drop-db\r'
+keys=$keys": curl -d '{\"password\": \"drop-json\"}'\r"
+keys=$keys': sqlcmd -p keep-stats\r: sqlcmd -S test-prod keep-server\r: BYPASS=keep-bypass\r: COMPASS=keep-compass\r'
 keys=$keys': --key=2 keep-key-option\r: tokens passed keep-words\r'
 keys=$keys': http://localhost:4873/@scope/keep-url\r: git@example.com:keep-ssh\r'
 
@@ -19,10 +24,10 @@ keys=$keys': http://localhost:4873/@scope/keep-url\r: git@example.com:keep-ssh\r
 saved=$(./zsh-tty "$keys" 'clear; command cat $HISTFILE\r' | awk '/^=== / { n++; next } n == 2')
 
 fail=0
-for name in keep-before keep-after keep-key-option keep-words keep-url keep-ssh; do
+for name in $(printf '%s' "$keys" | grep -o 'keep-[a-z-]*'); do
   case $saved in *"$name"*) ;; *) echo "应写入历史，但没有：$name" >&2; fail=1 ;; esac
 done
-for name in $(printf '%s' "$keys" | grep -o 'drop-[a-z]*'); do
+for name in $(printf '%s' "$keys" | grep -o 'drop-[a-z-]*'); do
   case $saved in *"$name"*) echo "不应写入历史，却写入了：$name" >&2; fail=1 ;; esac
 done
 exit $fail

@@ -2,12 +2,14 @@
 
 # 把 HISTFILE 读进调用方的 entries 数组，每个元素是一条命令；只供 delh 使用
 _delh_read() {
-  local line buf=''
+  local line raw buf=''
+  # 在子进程里读，避免当前进程关闭同一文件的描述符时释放 fcntl 锁
+  raw=$(command cat -- "$HISTFILE") || return 1
   entries=()
 
   # 物理行 → 逻辑条目：多行命令在历史文件中以行尾 \ 续行存储，
   # 按物理行删除会把多行条目拦腰截断，先折叠再操作
-  for line in "${(@f)$(<"$HISTFILE")}"; do
+  for line in "${(@f)raw}"; do
     [[ -n "$line$buf" ]] || continue # 空文件也会读出一个空行；多行命令中间的空行要保留
     if [[ -n "$buf" ]]; then buf+=$'\n'"$line"; else buf="$line"; fi
     [[ "$line" == *\\ ]] && continue
@@ -33,10 +35,10 @@ delh() {
   # 不先 fc -W：INC_APPEND_HISTORY_TIME 已把本会话命令逐条追加进 HISTFILE，
   # 而 fc -W 会用内存历史整体覆盖文件，丢掉其他会话在本会话启动后追加的条目
 
-  local -a entries selected indexes targets kept
-  local i entry tmp reply
+  local -a entries indexes targets
+  local i entry tmp reply selected fd
 
-  _delh_read
+  _delh_read || return 1
 
   (( ${#entries} > 0 )) || {
     echo "History is empty." >&2
@@ -71,26 +73,28 @@ delh() {
   read "reply?Confirm delete? [y/N] "
   [[ "$reply" == [Yy] ]] || return 1
 
-  # 选择和确认期间，其他会话可能又写入了历史，所以重新读一遍，按内容（含时间戳）删除；
-  # 直接写回开头读到的内容会丢掉这些新记录
-  for i in "${indexes[@]}"; do targets+=("${entries[i]}"); done
-  _delh_read
-  kept=("${(@)entries:|targets}")
-
-  tmp="${HISTFILE}.tmp.$$"
-
-  # umask 077：新文件会取代历史文件，权限要保持 600，不让其他用户读到
-  (
-    umask 077
-    { (( ${#kept} == 0 )) || print -r -- "${(@F)kept}" } >| "$tmp"
-  ) || {
-    rm -f -- "$tmp"
+  # 只在确认后持有与 HIST_FCNTL_LOCK 相同的锁，等待期间文件可能被替换
+  for i in "${indexes[@]}"; do targets[i]="${entries[i]}"; done
+  zmodload zsh/system || return 1
+  zsystem flock -t 3 -f fd "$HISTFILE" || {
+    echo "Cannot lock history file." >&2
     return 1
   }
+  {
+    [[ /dev/fd/$fd -ef "$HISTFILE" ]] || { echo "History changed, retry." >&2; return 1; }
+    _delh_read || return 1
+    # 允许其他会话追加。倒序逐条核对再删除，避免误删同一秒内的相同命令
+    for i in ${(On)indexes}; do
+      [[ "${entries[i]}" == "${targets[i]}" ]] || { echo "History changed, retry." >&2; return 1; }
+      entries[i]=()
+    done
 
-  mv -f -- "$tmp" "$HISTFILE" || {
-    rm -f -- "$tmp"
-    return 1
+    tmp=$(mktemp "${HISTFILE}.tmp.XXXXXXXX") || return 1
+    { (( ${#entries} == 0 )) || print -r -- "${(@F)entries}" } >| "$tmp" || return 1
+    mv -f -- "$tmp" "$HISTFILE" || return 1
+  } always {
+    zsystem flock -u $fd
+    [[ -z "$tmp" ]] || rm -f -- "$tmp"
   }
 
   # 清空内存历史再从文件重新加载，确保当前 shell 立即生效
