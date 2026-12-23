@@ -1,0 +1,182 @@
+#!/usr/bin/env -S python3 -I
+"""在伪终端里启动交互式 zsh，依次按键并打印屏幕画面，用来测补全、fzf 界面和按键绑定。
+
+用法：.tools/zsh-tty [--cwd 目录] <按键>...
+每个参数是一步，按完等画面稳定后打印。支持 \\t、\\r、\\x04 这类转义。
+  例：.tools/zsh-tty 'zi dotfiles\\r' '\\x04' '\\x1b' 'zoxide query -l\\r'
+
+zoxide 用数据库的副本，历史写到临时文件，都在结束时删除。
+其余没有隔离：按键触发的命令会真的执行，比如 rp 选中后按回车会真的切换 Rex 会话。
+"""
+import argparse
+import codecs
+import fcntl
+import os
+import pty
+import re
+import select
+import shutil
+import signal
+import struct
+import sys
+import tempfile
+import termios
+import time
+import unicodedata
+
+ROWS, COLS = 40, 140
+QUIET = 1.0  # 这么久没有新输出就算画面稳定（秒）
+LIMIT = 8  # 每一步最多等这么久（秒）
+
+# CSI；OSC；字符集选择；其他两字节转义；普通字符
+TOKEN = re.compile(r"\x1b\[([0-9;?<=>]*)[ -/]*([@-~])|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()].|\x1b[^\[\]()]|[^\x1b]", re.S)
+
+
+class Screen:
+    """只实现 zsh、fzf 用到的光标移动和擦除，不处理颜色。"""
+
+    def __init__(self):
+        self.grid = [[" "] * COLS for _ in range(ROWS)]
+        self.r = self.c = 0
+        self.rest = ""
+
+    def feed(self, text, reply):
+        text, pos = self.rest + text, 0
+        while m := TOKEN.match(text, pos):
+            pos = m.end()
+            if m[2]:
+                self.csi(m[1], m[2], reply)
+            elif m[0][0] != "\x1b":
+                self.put(m[0])
+        self.rest = text[pos:]  # 被截断的转义序列留到下次
+
+    def put(self, ch):
+        if ch == "\r":
+            self.c = 0
+        elif ch == "\n":
+            self.newline()
+        elif ch == "\b":
+            self.c = max(0, self.c - 1)
+        elif ch >= " " and ch != "\x7f":
+            if unicodedata.combining(ch):
+                return
+            width = 2 if unicodedata.east_asian_width(ch) in "WF" else 1
+            if self.c + width > COLS:
+                self.c = 0
+                self.newline()
+            self.grid[self.r][self.c] = ch
+            if width == 2:
+                self.grid[self.r][self.c + 1] = ""  # 宽字符占两格
+            self.c += width
+
+    def newline(self):
+        if self.r == ROWS - 1:
+            self.grid = self.grid[1:] + [[" "] * COLS]
+        else:
+            self.r += 1
+
+    def csi(self, args, op, reply):
+        if args[:1] in ("?", "<", "=", ">"):
+            return
+        nums = [int(x) if x else 0 for x in args.split(";")]
+        n = max(1, nums[0])
+        line = self.grid[self.r]
+        col = min(self.c, COLS - 1)
+        if op == "A":
+            self.r = max(0, self.r - n)
+        elif op == "B":
+            self.r = min(ROWS - 1, self.r + n)
+        elif op == "C":
+            self.c = min(COLS - 1, self.c + n)
+        elif op == "D":
+            self.c = max(0, self.c - n)
+        elif op == "G":
+            self.c = min(COLS, n) - 1
+        elif op in "Hf":
+            self.r = min(ROWS, n) - 1
+            self.c = min(COLS, max(1, (nums + [1])[1])) - 1
+        elif op == "K":
+            a, b = {0: (col, COLS), 1: (0, col + 1)}.get(nums[0], (0, COLS))
+            line[a:b] = [" "] * (b - a)
+        elif op == "J":
+            if nums[0] == 0:
+                line[col:] = [" "] * (COLS - col)
+            for i in range(self.r + 1 if nums[0] == 0 else 0, self.r if nums[0] == 1 else ROWS):
+                self.grid[i] = [" "] * COLS
+        elif op == "P":
+            line[col:] = (line[col + n:] + [" "] * n)[:COLS - col]
+        elif op == "@":
+            line[col:] = ([" "] * n + line[col:])[:COLS - col]
+        elif op == "n" and nums[0] == 6:
+            reply(f"\x1b[{self.r + 1};{col + 1}R".encode())
+
+    def text(self):
+        lines = ["".join(row).rstrip() for row in self.grid]
+        return "\n".join(line for line in lines if line)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--cwd", default=os.path.expanduser("~"))
+    ap.add_argument("keys", nargs="+")
+    opts = ap.parse_args()
+
+    with tempfile.TemporaryDirectory(prefix="zsh-tty.") as tmp:
+        zoxide = os.environ.get("_ZO_DATA_DIR") or os.path.expanduser("~/.local/share/zoxide")
+        if os.path.isdir(zoxide):
+            shutil.copytree(zoxide, f"{tmp}/zoxide")
+        env = {k: os.environ[k] for k in ("HOME", "USER", "LOGNAME", "LANG") if k in os.environ}
+        env.setdefault("LANG", "en_US.UTF-8")
+        env |= {
+            "TERM": "xterm-256color",
+            "SHELL": "/bin/zsh",
+            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+            "_ZO_DATA_DIR": f"{tmp}/zoxide",
+        }
+        pid, fd = pty.fork()
+        if pid == 0:
+            os.chdir(opts.cwd)
+            os.execve("/bin/zsh", ["zsh", "-li"], env)
+        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLS, 0, 0))
+
+        screen = Screen()
+        decoder = codecs.getincrementaldecoder("utf-8")("replace")
+
+        def settle(until=None):
+            """读到画面稳定；给了 until 就读到它出现在屏幕上，返回是否等到。"""
+            start = last = time.monotonic()
+            while time.monotonic() - start < LIMIT:
+                if select.select([fd], [], [], 0.05)[0]:
+                    try:
+                        data = os.read(fd, 65536)
+                    except OSError:  # shell 已退出
+                        return False
+                    if not data:
+                        return False
+                    screen.feed(decoder.decode(data), lambda b: os.write(fd, b))
+                    last = time.monotonic()
+                elif until is None and time.monotonic() - last > QUIET:
+                    return True
+                if until and until in screen.text():
+                    return True
+            return until is None
+
+        try:
+            # 启动后才改 HISTFILE：配置会自己设置它。就绪标记拆开写，避免匹配到命令行回显
+            os.write(fd, f" HISTFILE={tmp}/history; print -r -- zsh-tty-'ready'\r".encode())
+            if not settle("zsh-tty-ready"):
+                sys.exit("zsh-tty: zsh 没有就绪，未执行任何按键\n" + screen.text())
+            os.write(fd, b"\x0c")
+            settle()
+            for key in opts.keys:
+                os.write(fd, codecs.decode(key.encode("latin-1", "backslashreplace"), "unicode_escape").encode())
+                settle()
+                print(f"=== {key}\n{screen.text()}")
+        finally:
+            os.kill(pid, signal.SIGKILL)  # 不让 zsh 走正常退出流程，避免再写历史
+            os.close(fd)
+            os.waitpid(pid, 0)
+
+
+if __name__ == "__main__":
+    main()

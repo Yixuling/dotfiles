@@ -23,9 +23,22 @@ print '## path'; print -l $path
 print '## fpath'; print -l $fpath
 print '## cdpath'; print -l $cdpath
 print '## funcs'; print -l ${(ok)functions} | grep -v '^_'
+print '## conf.d 函数内容'
+zmodload zsh/parameter
+for f in ${(ok)functions}; do
+  [[ "${functions_source[$f]}" == "$ZSH_CONFIG_DIR"/* ]] && functions -- "$f"
+done
+print '## env'
+for v in ${(ok)parameters[(R)*export*]}; do
+  case $v in
+    STARSHIP_SESSION_KEY | __MISE_*) ;; # 会话内部状态，配置没变也会变
+    LS_COLORS) print -rl -- "LS_COLORS:" ${(s.:.)LS_COLORS} ;; # 每个条目一行，方便 diff
+    *) print -r -- "$v=${(P)v}" ;;
+  esac
+done
 print '## vars'
-for v in HISTFILE HISTSIZE SAVEHIST WORDCHARS MANPAGER LS_COLORS EDITOR XDG_CONFIG_HOME \
-  ZSH_COMPDUMP HISTORY_IGNORE ZSH_CONFIG_DIR ${(k)parameters[(I)FZF_*]} ${(k)parameters[(I)ZSH_AUTOSUGGEST*]}; do
+for v in HISTFILE HISTSIZE SAVEHIST WORDCHARS ZSH_COMPDUMP HISTORY_IGNORE ZSH_CONFIG_DIR \
+  ${(k)parameters[(I)ZSH_AUTOSUGGEST*]}; do
   print -r -- "$v=${(P)v}"
 done
 print '## highlight'; print -r -- "$ZSH_HIGHLIGHT_HIGHLIGHTERS"; print -rl -- ${(kv)ZSH_HIGHLIGHT_STYLES} | paste - - | sort

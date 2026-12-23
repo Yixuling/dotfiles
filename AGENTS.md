@@ -62,6 +62,10 @@ python3 -I .tools/zsh-snapshot.py > /tmp/before.txt   # 改动前
 python3 -I .tools/zsh-snapshot.py > /tmp/after.txt    # 改动后，再 diff；除了有意改动的项，应该完全一致
 python3 -I .tools/zsh-snapshot.py --time              # 启动耗时，目前约 0.10s
 
+# 改了补全、fzf 界面或按键绑定：快照看不到交互效果，要实际按一遍，包括按回车后的结果。
+# 每个参数是一步，按完打印画面；zoxide 数据库和历史用副本，其余命令会真的执行，见脚本开头的说明。
+.tools/zsh-tty 'zi dotfiles\r' '\r' 'pwd\r'
+
 # 在隔离目录里试验 chezmoi 的行为，不碰真实的源目录、家目录和本机配置
 .tools/chezmoi-sandbox /tmp/cz <chezmoi 参数...>
 ```
