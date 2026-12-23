@@ -139,6 +139,7 @@
 
 ## 其他 CLI 工具
 
+- **agy**：Antigravity 的命令行工具，用官方脚本安装到 `~/.local/bin/agy`，不用 brew。安装器会改写 zsh 的入口文件，处理方法见 `AGENTS.md`「已知干扰」。Antigravity 桌面版不使用。
 - **context7**：以远程 MCP 服务的方式接入 Claude Code 和 Codex。`ctx7` 命令只在接入时用一次，用 `npx` 临时运行，不固定安装。不纳入 `~/.config/context7`，里面是明文 API key，`.chezmoiignore` 和 `.gitignore` 都排除了它。两份 MCP 配置也含 key，每台机器各自运行 `ctx7 setup` 生成，不用 `op` 模板：`~/.claude.json` 会被 Claude Code 频繁改写，不适合由 chezmoi 管理。
 - **fd**：只有全局忽略规则 `~/.config/fd/ignore`，按普通文件纳入。
 - **fish**：不使用，也不安装，shell 只用 zsh。`~/.config/fish` 里只有 OrbStack、Grok 等工具自动写入的补全，不纳入；重新出现也不用管。
@@ -163,7 +164,7 @@
 - `~/.copilot`：Copilot 的会话和日志。
 - `~/.docker`：OrbStack 生成的上下文和命令链接；钥匙串不可用时，`docker login` 会把凭据写进 `config.json`。
 - `~/.dropbox`：同步数据库，含账户和设备信息。
-- `~/.gemini`：Antigravity 的会话和状态，设置里只有本机项目路径。
+- `~/.gemini`：Antigravity CLI 的会话和状态，设置里只有本机项目路径。
 - `~/.gnupg`：GnuPG 只是 poppler 等软件的依赖，没有在用；这里默认会存私钥。
 - `~/.grokbot`：Grok Bot 的状态和凭据。
 - `~/.junie`：JetBrains Junie 的会话和日志。
