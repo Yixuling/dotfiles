@@ -1,10 +1,31 @@
 # dotfiles
 
-用 [chezmoi](https://www.chezmoi.io/) 管理的个人 Mac 配置，包含 shell、终端和 CLI 工具的配置，以及 brew 软件清单。Oh My Zsh 及其插件由 chezmoi 克隆和更新。
+用 [chezmoi](https://www.chezmoi.io/) 管理的个人 Mac 配置：一套 zsh 环境、终端和 CLI 工具的配置，以及 brew 软件清单。
 
-设计决策和理由见 [docs/plan.md](docs/plan.md)。
+[包含什么](#包含什么) • [新机器复原](#新机器复原) • [日常维护](#日常维护) • [常用命令和快捷键](#常用命令和快捷键) • [仓库结构](#仓库结构)
+
+> [!IMPORTANT]
+> 这是按我自己的习惯写的配置，git 配置里还有我的用户名和邮箱。建议挑需要的部分复制，不要直接整套部署。
+
+## 包含什么
+
+| 类别 | 内容 |
+|---|---|
+| Shell | zsh、[Oh My Zsh](https://ohmyz.sh/) 和 4 个第三方插件、[Starship](https://starship.rs/) 提示符、fzf、zoxide |
+| 终端 | [Ghostty](https://ghostty.org/)、[Rex](https://www.superlogical.com/rex)，配色都是 Catppuccin Mocha |
+| 命令行工具 | git（用 delta 显示差异）、gh、eza、fd |
+| 语言运行时 | [mise](https://mise.jdx.dev/) 管理 Node.js、Python、Java、.NET、Rust 等；uv 只用 mise 装的 Python |
+| 输入法 | [鼠须管](https://rime.im/)和[雾凇拼音](https://github.com/iDvel/rime-ice)的外观、按键和候选定制 |
+| 桌面 | [Hammerspoon](https://www.hammerspoon.org/) 窗口快捷键、[Zed](https://zed.dev/) 编辑器 |
+| 软件清单 | [Brewfile](private_dot_config/homebrew/Brewfile.tmpl)，按用途分组，每项都有说明 |
+
+各项选择的理由见 [docs/plan.md](docs/plan.md)。
 
 ## 新机器复原
+
+适用于 Apple 芯片的 Mac。
+
+### 准备工具
 
 1. 安装 [Homebrew](https://brew.sh/)，并执行安装器最后提示的 `shellenv` 命令，确认当前 shell 能找到 `brew`。
 1. 安装 chezmoi 和 gh，登录 GitHub（推送时要用）：
@@ -17,6 +38,9 @@
    问是否用 GitHub 凭据认证 Git（Authenticate Git with your GitHub credentials）时选 No：部署后的 git 配置已经包含这项，选 Yes 会多生成一个 `~/.gitconfig`，盖过部署的配置。
 
 1. 用[官方脚本](https://mise.jdx.dev/installing-mise.html)安装 mise，位置须是默认的 `~/.local/bin/mise`。
+
+### 部署配置
+
 1. 把仓库克隆到任意目录，在仓库里初始化，按提示输入机器名：
 
    ```sh
@@ -39,6 +63,10 @@
    ```sh
    ~/.local/bin/mise install
    ```
+
+### 设置 App
+
+这些设置不在配置文件里，要手动完成。
 
 1. 打开 1Password 并登录，在「设置 → 开发者」里打开「与 1Password CLI 集成」，然后验证，能列出账户即可：
 
@@ -69,11 +97,24 @@
    | Terminal > Keyboard | Option key 设为只有左 Option 当 Alt |
    | Terminal > Selection | 打开 Copy on selection |
 
+1. 安装输入法方案。鼠须管已由 Brewfile 安装，雾凇拼音要用 [plum](https://github.com/rime/plum) 下载。打开新终端执行（`rime-ice` 是部署后的 zsh 配置里的函数）：
+
+   ```sh
+   git clone --depth 1 https://github.com/rime/plum.git ~/.plum
+   rime-ice
+   ```
+
+   然后在「系统设置 → 键盘 → 输入法」里添加鼠须管，列表里没有时先注销再登录。外观和按键等定制已随 `~/Library/Rime/*.custom.yaml` 部署。自定义短语 `my_phrase.txt` 含个人信息，不在仓库里，要从旧机器用隔空投送复制到 `~/Library/Rime/`，再执行一次 `rime-ice` 生效。
+
+   以后更新方案和词库，也是执行 `rime-ice`。
+
 1. 装好 Claude Code 和 Codex 后，给它们接入 Context7（查库文档的 MCP 服务），按提示登录，接入方式选 MCP：
 
    ```sh
    npx ctx7@latest setup
    ```
+
+### 收尾
 
 1. 启用提交前检查，并创建 `.git/info/denylist`，每行写一个不能公开的个人标识（用户名路径、私有仓库名）：
 
@@ -83,7 +124,7 @@
 
 1. 开一个新的 login shell 验证。如果 shell 起不来，用 `zsh -f` 进去排查。
 
-## 日常
+## 日常维护
 
 - **更新**：`chezmoi update -R`，同时更新 dotfiles、Oh My Zsh 和插件。超过 14 天没更新时，开终端会提示。
 - **新增 brew 软件**：在源目录的 `private_dot_config/homebrew/Brewfile.tmpl` 里加一行，执行 `chezmoi apply` 安装，再提交推送。另一台执行 `chezmoi update` 就会装上。只执行 `brew install` 不会同步。
@@ -91,3 +132,45 @@
 - **检查 brew 软件是否装齐**：`brew bundle check --global --no-upgrade --verbose`。
 - **新增 mise 工具**：`mise use -g <工具>`，再执行 `chezmoi re-add ~/.config/mise/config.toml`，提交推送。另一台执行 `chezmoi update` 后，再执行 `mise install` 装上。
 - **升级 mise 工具**：`mise upgrade`，在配置写明的版本范围内升级。版本不写进仓库，两台各自升级。
+- **修改配置**：直接改家目录里的文件，看过 `chezmoi diff` 后执行 `chezmoi re-add <文件>`，再提交推送。模板（`.tmpl`）要改源目录里的，再执行 `chezmoi apply`。
+
+> [!WARNING]
+> 这是公开仓库，推送后的内容会永久留在 git 历史里。hook 会拦下密钥和名单里的个人标识，其余内容要在提交前自己看一遍。
+
+## 常用命令和快捷键
+
+| 命令 | 作用 |
+|---|---|
+| `z <关键词>`、`zi` | 按使用频率跳转目录；`zi` 打开选择界面，按 Ctrl-D 删除记录 |
+| `rp [项目]` | 切到项目的 Rex 会话，没有就新建；不带参数时从列表里选 |
+| `dev`、`proj`、`notes` `[子目录]` | 进入 `~/Developer`、`~/Projects`、`~/Notes` 或其子目录，不存在就创建 |
+| `els`、`ell`、`ela`、`etree` | 用 eza 列目录：简洁、详细、含隐藏文件、树形 |
+| `delh` | 选择并删除历史记录 |
+| `noh`、`yoh` | 暂停、恢复当前会话的历史记录 |
+
+| 快捷键 | 位置 | 作用 |
+|---|---|---|
+| Ctrl-R、Ctrl-T | zsh | 搜索历史、选择文件 |
+| ↑ / ↓ | zsh | 只翻找包含已输入内容的历史 |
+| ⌘⌥` | 全局 | 打开或收起 Ghostty 快速终端 |
+| ⌃⌥C | 全局 | 把当前窗口设为 1080×800 并居中 |
+| ⌘O | Rex | 打开项目，和 `rp` 列出的相同 |
+
+## 仓库结构
+
+源文件名按 chezmoi 的规则对应到家目录，比如 `private_dot_config/` 对应 `~/.config/`，`private_Library/` 对应 `~/Library/`。
+
+```text
+.
+├── dot_zshrc、dot_zprofile   # zsh 入口和登录环境
+├── private_dot_config/       # 各工具的配置
+│   ├── homebrew/             # brew 软件清单
+│   └── zsh/conf.d/           # zsh 配置，按编号顺序加载
+├── private_Library/          # Rime 输入法的定制
+├── .chezmoiexternal.toml     # Oh My Zsh 和插件的来源
+├── .chezmoiscripts/          # 按 Brewfile 安装软件的脚本
+├── .githooks/                # 提交和推送前的检查
+├── .tools/                   # 对比配置、隔离试验等维护脚本
+├── AGENTS.md                 # 给编码代理的维护说明
+└── docs/plan.md              # 决策和理由
+```
