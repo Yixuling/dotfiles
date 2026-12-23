@@ -9,7 +9,7 @@
 3. ✅ 加 OMZ 和插件的 externals，关闭 OMZ 自带的更新，加上更新提醒 → 见「依赖」「更新提醒」
 4. ✅ 加 Brewfile 和安装脚本 → 见「依赖」；同时写 README，内容是新机器复原流程
 5. ✅ 纳入 `~/.config/git` → 见「git 配置」
-6. 逐个讨论终端和 CLI 工具（`~/.config` 下还没讨论的有 fish、raycast、uv、ha、context7）：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），和我确认保留还是移除，再纳入或移除，并从这份清单里删掉
+6. 逐个讨论终端和 CLI 工具（`~/.config` 下还没讨论的有 fish、raycast、ha、context7）：先查使用证据（shell 历史（已去重，只能看有没有用过，不能看次数）、别名、其他配置的引用、App 使用情况），和我确认保留还是移除，再纳入或移除，并从这份清单里删掉
 
 暂不纳入：Claude Code 指令文件、`~/.ssh/config`、`.config/zsh/completions/_trove`（它是指向另一个本地仓库的补全链接）。
 
@@ -37,7 +37,7 @@
   - 更新时会直接运行上游的新代码。我们接受这个风险，出了问题用 `git reflog` 回退。
   - 需要强制刷新时执行 `chezmoi apply -R`。
 - **Brewfile**：源文件是 `private_dot_config/homebrew/Brewfile.tmpl`，部署到 `~/.config/homebrew/Brewfile`，这是 `brew bundle --global` 的默认位置。
-  - 初版用 `brew bundle dump --formula --cask --tap` 生成，之后手动增删。不收 VS Code 扩展和 uv 工具，它们各有自己的管理方式。
+  - 初版用 `brew bundle dump --formula --cask --tap` 生成，之后手动增删。不收 VS Code 扩展，它有自己的管理方式；也不收 Python 命令行工具，它们由 mise 管理。
   - 先全部放进公共段，第二台明确不要某个软件时，再移到本机段。
   - 机器上已手动安装的 App 要先用 `brew install --cask --adopt <名字>` 接管。终端程序需要有「系统设置 → 隐私与安全性 → App 管理」权限，否则会报 `Operation not permitted`。
 - **安装脚本**：`.chezmoiscripts/run_onchange_after_install-packages.sh.tmpl` 执行 `brew bundle install --no-upgrade`。
@@ -112,6 +112,7 @@
 - **fd**：只有全局忽略规则 `~/.config/fd/ignore`，按普通文件纳入。
 - **micro**：默认编辑器，在 `dot_zprofile` 里设为 `EDITOR`。全部用默认设置，没有要纳入的配置文件。
 - **mole**：不纳入 `~/.config/mole`，里面都是它自动生成的文件，每台机器各自生成。`purge_paths` 里不要有 `~/Library/CloudStorage`：`mo purge` 会清理云盘里的构建产物，删除会同步到其他设备。
+- **uv**：`~/.config/uv/uv.toml` 按普通文件纳入，只有一项：禁止自动下载 Python，因为 Python 由 mise 统一管理。uv 本身也由 mise 安装。PyPI 上的命令行工具写进 mise 配置（`pypi:` 后端），不用 `uv tool install`，这样新机器执行 `mise install` 就能装齐；本地项目的可编辑安装不纳入，随各自的项目维护。
 
 ## 密钥与提交
 

@@ -1,6 +1,6 @@
 # brew 软件清单，chezmoi apply 时由 run_onchange 脚本安装缺少的；不升级，也不卸载清单外的软件
 # 检查是否装齐：brew bundle check --global --no-upgrade --verbose
-# 不收 VS Code 扩展和 uv 工具，它们各有自己的管理方式；mise 用官方脚本安装，也不在这里
+# 不收 VS Code 扩展，它有自己的管理方式；Python 命令行工具由 mise 管理；mise 用官方脚本安装，也不在这里
 {{- /* 默认都放公共段。某台机器不要某个软件时，把它移到文件末尾该机器的段里：
 {{ if eq .machine "MacBook" }} ... {{ end }}，机器名见 chezmoi data 的 machine */}}
 

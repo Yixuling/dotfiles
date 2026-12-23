@@ -26,6 +26,8 @@ rust = "latest"
 "npm:agent-browser" = "latest"
 "npm:defuddle" = "latest"
 "npm:ui-ux-pro-max-cli" = "latest"
+# 把 Office、PDF 等文件转成 Markdown；extras = "all" 装齐各种格式的支持
+"pypi:markitdown" = { version = "latest", extras = "all" }
 # mise 的命令补全依赖它，见 zsh/conf.d/80-tools.zsh
 usage = "latest"
 

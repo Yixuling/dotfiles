@@ -1,0 +1,2 @@
+# Python 由 mise 统一管理，禁止 uv 自动下载另一份（需要时用 uv python install 显式安装）
+python-downloads = "manual"
