@@ -23,6 +23,18 @@ notes()   { goto "$HOME/Notes"     "$1"; }
 # 琐事入口：跳到 scratch 并启动 Claude Code，参数透传（cs --continue 接上次会话）
 cs() { cd -- "$HOME/Projects/_scratch" && claude "$@" }
 
+# 替换 zoxide 自带的 zi，加上 Ctrl-D 删除记录（只删记录，不动目录）；外观见 50-fzf.zsh 的 _ZO_FZF_OPTS
+# 不能只给自带的 zi 绑定按键：它打开时读入全部记录，选中后整份写回，刚删的会恢复；这里让 query 先列完退出
+if command -v zoxide >/dev/null 2>&1; then
+  zi() {
+    local line
+    line=$(zoxide query --list --score -- "$@" |
+      FZF_DEFAULT_OPTS="${_ZO_FZF_OPTS:-$FZF_DEFAULT_OPTS}" fzf --nth=2.. --header='Ctrl-D 删除记录' \
+        --bind='ctrl-d:execute-silent(zoxide remove {2..})+exclude') || return
+    builtin cd -- "/${line#*/}" # 行格式是「分数 绝对路径」
+  }
+fi
+
 # rp = rex project：切到项目的 Rex 会话，没有就在项目目录新建（会话名取目录名）
 # rp 无参数时用 fzf 从 ~/Projects、~/Developer 选；参数可以是项目名或目录路径
 # 需要 Rex App 开启 Remote Control 才能切换显示；关着时只创建会话并打印 ID
