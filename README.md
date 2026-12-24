@@ -225,6 +225,7 @@
 │   └── zsh/conf.d/           # zsh 配置，按编号顺序加载
 ├── private_Library/          # Rime 输入法的定制
 ├── .chezmoiexternal.toml     # Oh My Zsh 和插件的来源
+├── .chezmoiremove            # 要在各台机器上删除的旧文件
 ├── .chezmoiscripts/          # 按 Brewfile 安装软件的脚本
 ├── .githooks/                # 提交和推送前的检查
 ├── .tools/                   # 设置 Rex App、对比配置、隔离试验等维护脚本

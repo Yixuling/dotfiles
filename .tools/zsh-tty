@@ -1,7 +1,7 @@
 #!/usr/bin/env -S python3 -I
 """在伪终端里启动交互式 zsh，依次按键并打印屏幕画面，用来测补全、fzf 界面和按键绑定。
 
-用法：.tools/zsh-tty [--cwd 目录] <按键>...
+用法：.tools/zsh-tty [--cwd 目录] [--term 终端类型] <按键>...
 每个参数是一步，按完等画面稳定后打印。支持 \\t、\\r、\\x04 这类转义。
   例：.tools/zsh-tty 'zi dotfiles\\r' '\\x04' '\\x1b' 'zoxide query -l\\r'
 
@@ -118,6 +118,7 @@ class Screen:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cwd", default=os.path.expanduser("~"))
+    ap.add_argument("--term", default="xterm-256color", help="TERM 的值，Rex 里是 xterm-rex")
     ap.add_argument("keys", nargs="+")
     opts = ap.parse_args()
 
@@ -128,7 +129,7 @@ def main():
         env = {k: os.environ[k] for k in ("HOME", "USER", "LOGNAME", "LANG") if k in os.environ}
         env.setdefault("LANG", "en_US.UTF-8")
         env |= {
-            "TERM": "xterm-256color",
+            "TERM": opts.term,
             "SHELL": "/bin/zsh",
             "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
             "_ZO_DATA_DIR": f"{tmp}/zoxide",

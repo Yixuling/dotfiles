@@ -2,11 +2,12 @@
 """导出 zsh 交互式 login shell 的行为快照，用于改 zsh 配置前后做 diff。
 
 用法：python3 -I .tools/zsh-snapshot.py > /tmp/before.txt
-      加 --time 只测启动耗时（秒）
+      加 --time 只测启动耗时（秒）；加 --term 指定 TERM，Rex 里是 xterm-rex
 
 在 env -i 的干净环境里通过 pty 启动 zsh：没有 tty 时 70-bindings.zsh 的 fzf 段会被跳过，
 而 Bash 工具等非终端环境下 script(1) 会报 tcgetattr 错误，故用 pty.fork()。
 """
+import argparse
 import os
 import pty
 import select
@@ -45,12 +46,12 @@ print '## highlight'; print -r -- "$ZSH_HIGHLIGHT_HIGHLIGHTERS"; print -rl -- ${
 """
 
 
-def run(script: str) -> str:
+def run(script: str, term: str) -> str:
     env = {
         "HOME": os.environ["HOME"],
         "USER": os.environ["USER"],
         "LOGNAME": os.environ["USER"],
-        "TERM": "xterm-256color",
+        "TERM": term,
         "SHELL": "/bin/zsh",
         "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
     }
@@ -74,9 +75,13 @@ def run(script: str) -> str:
 
 
 if __name__ == "__main__":
-    if "--time" in sys.argv:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--time", action="store_true", help="只测启动耗时")
+    ap.add_argument("--term", default="xterm-256color", help="TERM 的值")
+    opts = ap.parse_args()
+    if opts.time:
         start = time.perf_counter()
-        run("exit")
+        run("exit", opts.term)
         print(f"{time.perf_counter() - start:.3f}")
     else:
-        sys.stdout.write(run(DUMP))
+        sys.stdout.write(run(DUMP, opts.term))

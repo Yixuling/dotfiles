@@ -24,7 +24,8 @@
 | 符号链接 | 先确认链接目标在其他机器上也存在，再 `chezmoi add --template-symlinks`。这个参数只把指向 Home 目录或源目录内部的绝对路径改写成模板变量 |
 | 安装器自动写入的内容 | 先判断要不要保留，不要顺手收进来，见「已知干扰」 |
 | 工具自动生成的文件、登录状态、本地数据库 | 不纳入，在 `docs/plan.md` 记一行原因。Home 目录下以 `.` 开头的条目默认已被两层 ignore 排除；在 `~/.config`、`~/Library` 里且可能含凭据的，要同时写进 `.chezmoiignore` 和 `.gitignore` |
-| 移除工具 | 备份配置；`rg --hidden -n -i -M 200 -g '!**/raycast/extensions/**' <工具> . ~/.config` 找全仓库和 `~/.config` 里的引用（含注释；`-M` 不打印超长行，压缩过的文件一行就有几百 KB）；再用 `rg -l -i -g package.json <工具> ~/.config/raycast/extensions` 查有没有 Raycast 扩展依赖它；删 Brewfile 条目并 apply；确认它没在运行后 `brew uninstall`；`trash` 配置和状态目录。另一台要手动卸载，chezmoi 不会卸载软件 |
+| 删除已纳入的文件 | 删掉源文件和 Home 目录里的文件，再把目标路径写进 `.chezmoiremove`，让其他机器 apply 时也删掉。以后又纳入同一路径时，先删掉这一行 |
+| 移除工具 | 备份配置；`rg --hidden -n -i -M 200 -g '!**/raycast/extensions/**' <工具> . ~/.config` 找全仓库和 `~/.config` 里的引用（含注释；`-M` 不打印超长行，压缩过的文件一行就有几百 KB）；再用 `rg -l -i -g package.json <工具> ~/.config/raycast/extensions` 查有没有 Raycast 扩展依赖它；删 Brewfile 条目并 apply；确认它没在运行后 `brew uninstall`；`trash` 配置和状态目录，已纳入的配置按上一行处理。另一台要手动卸载，chezmoi 不会卸载软件 |
 
 **讨论新工具**：`.tools/config-coverage` 列出 `~/.config` 下和 Home 目录里以 `.` 开头、还没有结论的条目，每个按下面的流程处理。
 
@@ -77,6 +78,8 @@ python3 -I .tools/zsh-snapshot.py --time              # 启动耗时，目前约
 # 改了补全、fzf 界面或按键绑定，或要在真实终端里试其他交互行为：快照看不到交互效果，要实际按一遍，包括按回车后的结果。
 # 每个参数是一步，按完打印画面；zoxide 数据库和历史用副本，其余命令会真的执行，见脚本开头的说明。
 .tools/zsh-tty 'zi dotfiles\r' '\r' 'pwd\r'
+
+# zsh-snapshot.py 和 zsh-tty 默认用 TERM=xterm-256color；要测 Rex 终端里的表现，都加 --term xterm-rex
 
 # 在隔离目录里试验 chezmoi 的行为，不碰真实的源目录、Home 目录和本机配置
 .tools/chezmoi-sandbox /tmp/cz <chezmoi 参数...>
