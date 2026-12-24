@@ -107,8 +107,10 @@
 
 `~/.config/rex` 下的 `init.lua` 和 `themes/Catppuccin Mocha` 按普通文件纳入，不用模板。改完 `init.lua` 执行 `rex config reload`。
 
-- **主题文件和 Ghostty 自带的相同，仍然纳入**：这样 Rex 不依赖 Ghostty。Rex 不会自动读取它，导入时会把内容存进 App 偏好，所以改了文件要在 App 里重新导入。
-- **App 设置手动恢复**：字体、边距、主题等存在 App 偏好里，`init.lua` 目前管不了，要设的项目列在 README。不用 `defaults write` 脚本：键名没有文档，升级后可能失效；主题是二进制数据，仍要手动导入。
+- **主题文件和 Ghostty 自带的相同，仍然纳入**：这样 Rex 不依赖 Ghostty。Rex 不会自动读取它，导入时会把内容存进 App 偏好，所以改了文件要在 App 里删掉旧主题，再运行 `.tools/rex-settings` 重新导入（已有同名主题时它不会再导入）。
+- **App 设置用 `.tools/rex-settings` 恢复**：字体、边距、主题等存在 App 偏好里，`init.lua` 目前管不了。脚本用 `rex` 的公开命令写入，要设的项和值都列在脚本里；改了 App 设置并想保留时，同步改脚本。
+  - 不用 `defaults write`：键名没有文档，升级后可能失效。脚本只在写完后核对时读这些键名。
+  - 不放进 `.chezmoiscripts`：它要求 Rex 开着并已打开 Remote Control，每次部署自动运行会失败，或覆盖在 App 里临时调过的设置。Remote Control 只能手动打开。
 - **不自定义「按项目打开会话」的命令**：切换会话用自带的 ⌘K，新建用 ⌘N 再 `z` 进目录。按项目目录名匹配会话也不可靠，代理会按任务给会话改名（`--session-naming`）。
 - **终端类型用 `xterm-rex`**：比通用的 `xterm-256color` 多声明了真彩色、彩色波浪下划线、同步刷新等能力。由 `rex terminfo setup` 安装，见 README；SSH 到没有这份定义的机器时，会自动改回 `xterm-256color`。它生成的 `~/.terminfo`、`~/.config/rex/ssh_config` 和记录远程主机的 `~/.config/rex/terminfo-hosts` 都不纳入，每台机器各自生成。
 

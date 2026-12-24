@@ -97,18 +97,11 @@
 
    然后打开 Hammerspoon，授予辅助功能权限，并勾选登录时启动。
 
-1. 从[官网](https://www.superlogical.com/rex)下载安装 Rex（Homebrew 里没有）。快捷键已随 `init.lua` 部署，其余设置存在 App 里，要在 Settings 中手动设：
+1. 从[官网](https://www.superlogical.com/rex)下载安装 Rex（Homebrew 里没有）。快捷键已随 `init.lua` 部署，外观、字体、分屏和通知等设置存在 App 里，用脚本设。先打开 Rex，在 Settings > General > Client Info 里打开 Remote Control（脚本和 AI 代理控制 App 都要用），再执行：
 
-   | 位置 | 设置 |
-   |---|---|
-   | General > Client Info | 打开 Remote Control，AI 代理用 `rex` 命令控制 App（如切换会话）时要用 |
-   | Interface > Appearance | Color scheme 选 Dark |
-   | Themes > Import Theme | 导入 `~/.config/rex/themes/Catppuccin Mocha`（文件对话框里按 ⌘⇧G 输入路径），再把 Dark theme 设成它 |
-   | Interface > Padding | Padding X、Padding Y 都是 12 |
-   | Terminal > Typography | Terminal font 选 Maple Mono NF CN，Font size 13，Line height 增加 10% |
-   | Terminal > Cursor | Cursor style 选竖线（bar） |
-   | Terminal > Keyboard | Option key 设为只有左 Option 当 Alt |
-   | Terminal > Selection | 打开 Copy on selection |
+   ```sh
+   "$(chezmoi source-path)/.tools/rex-settings"
+   ```
 
    再安装 Rex 的终端类型 `xterm-rex`，它会在 `~/.ssh/config` 顶部加一行 `Include`。装完新开的终端才会用上：
 
@@ -234,7 +227,7 @@
 ├── .chezmoiexternal.toml     # Oh My Zsh 和插件的来源
 ├── .chezmoiscripts/          # 按 Brewfile 安装软件的脚本
 ├── .githooks/                # 提交和推送前的检查
-├── .tools/                   # 对比配置、隔离试验等维护脚本
+├── .tools/                   # 设置 Rex App、对比配置、隔离试验等维护脚本
 ├── AGENTS.md                 # 给编码代理的维护说明
 └── docs/plan.md              # 决策和理由
 ```

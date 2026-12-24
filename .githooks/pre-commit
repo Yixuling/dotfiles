@@ -65,7 +65,7 @@ while IFS= read -r f; do
     *.lua) kind="lua" ;;
     private_dot_config/zed/*.json) kind="jsonc" ;;
     *.json) kind="json" ;;
-    *.py | .tools/zsh-tty) kind="python" ;;
+    *.py | .tools/rex-settings | .tools/zsh-tty) kind="python" ;;
     *) continue ;;
   esac
   git show ":$f" > "$tmp/src"

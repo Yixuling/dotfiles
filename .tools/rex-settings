@@ -1,0 +1,137 @@
+#!/usr/bin/env -S python3 -I
+"""设置 Rex App：外观、字体、分屏和通知。这些设置存在 App 偏好里，init.lua 管不了。
+
+用法：.tools/rex-settings
+在要设置的 Mac 上运行。Rex 要开着，并已手动打开 Settings > General > Client Info > Remote Control。
+可以重复运行，每次都把下面列出的项设成这里的值；没列出的不动。改设置就改 SETTINGS。
+
+写入用 rex 的公开命令，每项的取值范围见 rex -C <App> actions --json。
+写完从 App 偏好读回核对。偏好的键名没有文档，Rex 升级后可能变，那时只会核对失败，不影响写入。
+"""
+import json
+import math
+import plistlib
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+DOMAIN = "com.superlogical.rex"
+THEME = Path.home() / ".config/rex/themes/Catppuccin Mocha"
+
+# (命令名，省略 client.setting. 前缀；写入的值；偏好键名，省略 Workspace. 前缀；读回时应有的值)
+SETTINGS = [
+    ("interface.appearance.scheme", "dark", "appearance", "dark"),
+    ("interface.pane_padding.horizontal", 12, "terminalPaddingX", 12),
+    ("interface.pane_padding.vertical", 12, "terminalPaddingY", 12),
+    # 百分比
+    ("interface.inactive_panes.content_opacity", 85, "inactivePaneContentOpacity", 0.85),
+    # 开关窗格后自动均分，手动拖过的分隔线保留
+    ("interface.splits_focus.autobalance", True, "balancesSplitsOnCreation", True),
+    ("interface.splits_focus.focus_follows_mouse", True, "focusFollowsMouse", True),
+    ("terminal.typography.font", "Maple Mono NF CN", "terminalFontName", "Maple Mono NF CN"),
+    ("terminal.typography.size", 13, "terminalFontPointSize", 13),
+    # 在字体自带行高上增加的百分比
+    ("terminal.typography.line_height", 10, "terminalCellHeightPercent", 10),
+    ("terminal.cursor.style", "bar", "terminalCursorStyle", "bar"),
+    # 只把左 Option 当 Alt，右 Option 保留 macOS 的特殊字符输入
+    ("terminal.keyboard.option", "left_sends_alt", "terminalOptionKeyBehavior", "leftActsAsAlt"),
+    ("terminal.selection.copy_on_select", True, "terminalCopyOnSelect", True),
+    # Rex 在后台时，代理完成或等待确认会发系统通知
+    ("notifications.activity.system_notifications", True, "showsProgramActivityNotifications", True),
+]
+
+
+def rex(*args):
+    """运行 rex，返回（是否成功，输出或错误信息）。"""
+    try:
+        r = subprocess.run(["rex", *args], capture_output=True, text=True, timeout=30)
+    except FileNotFoundError:
+        sys.exit("找不到 rex 命令，先安装并打开 Rex")
+    except subprocess.TimeoutExpired:
+        return False, "rex 命令超时"
+    return r.returncode == 0, (r.stdout if r.returncode == 0 else r.stderr).strip()
+
+
+def find_app():
+    """返回本机 Rex App 的客户端 ID。其他设备连过来的 App 不走 unix socket，要排除。"""
+    ok, out = rex("client", "ls", "--json")
+    if not ok:
+        sys.exit(f"连不上 Rex：{out}")
+    for c in json.loads(out)["clients"]:
+        info = c.get("info", {})
+        local = c.get("principal", {}).get("transport") == "unix"
+        if info.get("kind") == "app" and info.get("platform") == "macos" and local:
+            return c["client_id"]
+    sys.exit("没有找到本机的 Rex App，先打开它")
+
+
+def prefs():
+    out = subprocess.run(["defaults", "export", DOMAIN, "-"], capture_output=True, check=True).stdout
+    return plistlib.loads(out)
+
+
+def theme_id(p):
+    """返回已导入主题的 ID，没导入过返回 None。"""
+    themes = json.loads(p.get("Workspace.customThemes", b"[]"))
+    return next((t["id"] for t in themes if t["name"] == THEME.name), None)
+
+
+def same(got, want):
+    if isinstance(want, (bool, str)) or not isinstance(got, (int, float)):
+        return got == want
+    return math.isclose(got, want, abs_tol=1e-6)
+
+
+def mismatches():
+    p = prefs()
+    bad = [
+        f"{name}：应为 {want}，读到 {p.get(f'Workspace.{key}')}"
+        for name, _, key, want in SETTINGS
+        if not same(p.get(f"Workspace.{key}"), want)
+    ]
+    tid = theme_id(p)
+    if tid is None or p.get("Workspace.darkThemeID") != tid:
+        bad.append(f"themes.dark.palette：没有选中 {THEME.name}")
+    return bad
+
+
+def main():
+    app = find_app()
+    failed = False
+
+    def do(label, *args):
+        nonlocal failed
+        ok, msg = rex("-C", app, "do", *args)
+        if not ok:
+            failed = True
+            print(f"写入失败 {label}：{msg}", file=sys.stderr)
+
+    for name, value, _, _ in SETTINGS:
+        text = str(value).lower() if isinstance(value, bool) else str(value)
+        do(name, f"client.setting.{name}", f"value={text}")
+
+    # 重复导入会多出同名主题，已有就只选中
+    if theme_id(prefs()) is None:
+        do("导入主题", "client.theme.import", f"path={THEME}")
+    else:
+        do("themes.dark.palette", "client.setting.themes.dark.palette", f"value={THEME.name}")
+
+    # App 写入偏好有延迟
+    for _ in range(10):
+        bad = mismatches()
+        if not bad:
+            break
+        time.sleep(0.5)
+    for line in bad:
+        print(f"核对不一致 {line}", file=sys.stderr)
+
+    if failed:
+        print("写入失败时，先确认已打开 Remote Control，再确认 Rex 是最新版", file=sys.stderr)
+    if failed or bad:
+        sys.exit(1)
+    print(f"已设置并核对 {len(SETTINGS) + 1} 项")
+
+
+if __name__ == "__main__":
+    main()
