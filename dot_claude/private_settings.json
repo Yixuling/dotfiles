@@ -153,5 +153,18 @@
   "theme": "auto",
   "idleCompaction": true,
   "switchModelsOnFlag": true,
-  "terminalProgressBarEnabled": true
+  "terminalProgressBarEnabled": true,
+  "skillOverrides": {
+    "agent-browser": "user-invocable-only",
+    "ego-browser": "user-invocable-only",
+    "anthropic-skills:android-widget-builder": "user-invocable-only",
+    "anthropic-skills:iphone-widget-builder": "user-invocable-only",
+    "anthropic-skills:built-in-browser": "user-invocable-only",
+    "anthropic-skills:computer-use": "user-invocable-only",
+    "anthropic-skills:deep-research": "user-invocable-only",
+    "anthropic-skills:docs": "user-invocable-only",
+    "anthropic-skills:pdf": "user-invocable-only",
+    "anthropic-skills:pptx": "user-invocable-only",
+    "anthropic-skills:xlsx": "user-invocable-only"
+  }
 }
