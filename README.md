@@ -110,6 +110,12 @@
    | Terminal > Keyboard | Option key 设为只有左 Option 当 Alt |
    | Terminal > Selection | 打开 Copy on selection |
 
+   再安装 Rex 的终端类型 `xterm-rex`，它会在 `~/.ssh/config` 顶部加一行 `Include`。装完新开的终端才会用上：
+
+   ```sh
+   rex terminfo setup
+   ```
+
 1. 安装输入法方案。鼠须管已由 Brewfile 安装，雾凇拼音要用 [plum](https://github.com/rime/plum) 下载。打开新终端执行（`rime-ice` 是部署后的 zsh 配置里的函数）：
 
    ```sh

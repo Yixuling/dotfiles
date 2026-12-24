@@ -110,6 +110,7 @@
 - **主题文件和 Ghostty 自带的相同，仍然纳入**：这样 Rex 不依赖 Ghostty。Rex 不会自动读取它，导入时会把内容存进 App 偏好，所以改了文件要在 App 里重新导入。
 - **App 设置手动恢复**：字体、边距、主题等存在 App 偏好里，`init.lua` 目前管不了，要设的项目列在 README。不用 `defaults write` 脚本：键名没有文档，升级后可能失效；主题是二进制数据，仍要手动导入。
 - **不自定义「按项目打开会话」的命令**：切换会话用自带的 ⌘K，新建用 ⌘N 再 `z` 进目录。按项目目录名匹配会话也不可靠，代理会按任务给会话改名（`--session-naming`）。
+- **终端类型用 `xterm-rex`**：比通用的 `xterm-256color` 多声明了真彩色、彩色波浪下划线、同步刷新等能力。由 `rex terminfo setup` 安装，见 README；SSH 到没有这份定义的机器时，会自动改回 `xterm-256color`。它生成的 `~/.terminfo`、`~/.config/rex/ssh_config` 和记录远程主机的 `~/.config/rex/terminfo-hosts` 都不纳入，每台机器各自生成。
 
 ## Rime 配置
 
