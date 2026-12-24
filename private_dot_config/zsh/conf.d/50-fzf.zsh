@@ -17,7 +17,7 @@ _fzf_opts=(
 export FZF_DEFAULT_OPTS="${(j: :)_fzf_opts}"
 unset _fzf_opts
 
-# zi（zoxide 的交互选择）：预览换成 eza，和 z + Tab、rp 一致；右侧占 30%，给左边的路径多留宽度
+# zi（zoxide 的交互选择）：预览换成 eza，和 z + Tab 一致；右侧占 30%，给左边的路径多留宽度
 # 设置后 zoxide 不再用自带选项，也不读 FZF_DEFAULT_OPTS，所以带上上面的外观，并补回它自带的行为选项
 # --no-sort 保持按常用程度排序；--keep-right 在路径过长时优先显示末尾；{2..} 是路径，第一列是分数
 if command -v eza >/dev/null 2>&1; then

@@ -6,7 +6,7 @@
   例：.tools/zsh-tty 'zi dotfiles\\r' '\\x04' '\\x1b' 'zoxide query -l\\r'
 
 zoxide 用数据库的副本，历史写到临时文件，都在结束时删除。
-其余没有隔离：按键触发的命令会真的执行，比如 rp 选中后按回车会真的切换 Rex 会话。
+其余没有隔离：按键触发的命令会真的执行，比如输入 rm 再按回车会真的删除文件。
 """
 import argparse
 import codecs

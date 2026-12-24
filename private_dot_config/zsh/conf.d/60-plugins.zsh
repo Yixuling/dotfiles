@@ -41,7 +41,7 @@ zstyle ':fzf-tab:*' use-fzf-default-opts yes
 zstyle ':fzf-tab:*' switch-group '<' '>'
 # 补全弹窗高度，覆盖全局的 40%
 zstyle ':fzf-tab:*' fzf-flags '--height=60%'
-# 选目录时弹窗高度和预览宽度与 zi、rp 一致；更具体的规则会整条取代上面那条
+# 选目录时弹窗高度和预览宽度与 zi 一致；更具体的规则会整条取代上面那条
 zstyle ':fzf-tab:complete:(cd|z):*' fzf-flags '--height=40%' '--preview-window=right,30%'
 
 # ---- 补全预览（fzf-tab）----

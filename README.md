@@ -101,7 +101,7 @@
 
    | 位置 | 设置 |
    |---|---|
-   | General > Client Info | 打开 Remote Control，`rp` 切换会话要用 |
+   | General > Client Info | 打开 Remote Control，AI 代理用 `rex` 命令控制 App（如切换会话）时要用 |
    | Interface > Appearance | Color scheme 选 Dark |
    | Themes > Import Theme | 导入 `~/.config/rex/themes/Catppuccin Mocha`（文件对话框里按 ⌘⇧G 输入路径），再把 Dark theme 设成它 |
    | Interface > Padding | Padding X、Padding Y 都是 12 |
@@ -198,7 +198,6 @@
 | 命令 | 作用 |
 |---|---|
 | `z <关键词>`、`zi` | 按使用频率跳转目录；`zi` 打开选择界面，按 Ctrl-D 删除记录 |
-| `rp [项目]` | 切到项目的 Rex 会话，没有就新建；不带参数时从列表里选 |
 | `dev`、`proj`、`notes` `[子目录]` | 进入 `~/Developer`、`~/Projects`、`~/Notes` 或其子目录，不存在就创建 |
 | `cs [参数]` | 进入 `~/Projects/_scratch` 并启动 Claude Code，参数原样传给 `claude` |
 | `els`、`ell`、`ela`、`etree` | 用 eza 列目录：简洁、详细、含隐藏文件、树形 |
@@ -212,7 +211,6 @@
 | ↑ / ↓ | zsh | 只翻找包含已输入内容的历史 |
 | ⌘⌥` | 全局 | 打开或收起 Ghostty 快速终端 |
 | ⌃⌥C | 全局 | 把当前窗口设为 1080×800 并居中 |
-| ⌘O | Rex | 打开项目，和 `rp` 列出的相同 |
 
 ## 仓库结构
 
